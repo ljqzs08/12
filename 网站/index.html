@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f5f7">
+    <meta name="description" content="李嘉祺的个人作品集：材料化学、AI 工具实践、Web 互动作品、影像与音乐创作、才艺展示及社会实践。">
+    <title>李嘉祺｜个人作品集</title>
+    <script>
+        // 在首屏样式计算前恢复主题，避免默认深色背景切到浅色时闪屏。
+        (function() {
+            let initialTheme = 'light';
+            try { initialTheme = localStorage.getItem('theme') || 'light'; } catch (_) {}
+            if(initialTheme === 'light') document.documentElement.setAttribute('data-theme','light');
+            const themeMeta = document.querySelector('meta[name="theme-color"]');
+            if(themeMeta) themeMeta.setAttribute('content',initialTheme === 'light' ? '#f5f5f7' : '#000000');
+            document.documentElement.classList.add('js');
+        })();
+    </script>
+    <!-- 预解析外部链接域名，加速 GitHub 等外跳 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <link rel="dns-prefetch" href="https://github.com">
+    <link rel="preconnect" href="https://github.com" crossorigin>
+    <style>
+        /* ===== Apple-inspired design foundation ===== */
+        :root {
+            color-scheme: dark;
+            --bg:#000; --surface:rgba(28,28,30,.88); --surface-alt:#1c1c1e;
+            --text:#f5f5f7; --text-secondary:#a1a1a6; --text-muted:#86868b;
+            --primary:#2997ff; --primary-light:#64b5ff; --primary-bg:rgba(41,151,255,.10);
+            --accent:#ff9f0a; --accent-bg:rgba(255,159,10,.10); --border:rgba(255,255,255,.12);
+            --shadow:0 1px 2px rgba(0,0,0,.18); --shadow-md:0 18px 48px rgba(0,0,0,.26); --shadow-lg:0 32px 84px rgba(0,0,0,.34);
+            --radius:20px; --radius-lg:28px; --radius-xl:36px;
+            --transition: 300ms cubic-bezier(0.22, 1, 0.36, 1);
+            --transition-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+            --transition-slow: 600ms cubic-bezier(0.22, 1, 0.36, 1);
+            --transition-spring: 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+            --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            --nav-height: 68px;
+            --card-gradient:linear-gradient(145deg,rgba(30,30,32,.98),rgba(18,18,20,.96));
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --bg:#f5f5f7; --surface:rgba(255,255,255,.88); --surface-alt:#ececf0;
+            --text:#1d1d1f; --text-secondary:#6e6e73; --text-muted:#86868b;
+            --primary:#0071e3; --primary-light:#0066cc; --primary-bg:rgba(0,113,227,.08);
+            --accent:#bf4800; --accent-bg:rgba(191,72,0,.08); --border:rgba(29,29,31,.11);
+            --shadow:0 1px 2px rgba(0,0,0,.035); --shadow-md:0 18px 48px rgba(0,0,0,.08); --shadow-lg:0 34px 90px rgba(0,0,0,.11);
+            --card-gradient:linear-gradient(145deg,rgba(255,255,255,.98),rgba(248,248,250,.96));
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-padding-top:calc(var(--nav-height) + 18px); -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: var(--font-sans);
+            background:
+                radial-gradient(circle at 12% 4%,rgba(0,113,227,.06),transparent 24rem),
+                radial-gradient(circle at 90% 18%,rgba(175,82,222,.045),transparent 25rem),
+                var(--bg);
+            color: var(--text);
+            min-width:320px;
+            line-height:1.55;
+            letter-spacing:-.012em;
+            overflow-x:hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            transition: background-color var(--transition), color var(--transition);
+            overscroll-behavior-y: none;
+        }
+        a, button { font:inherit; }
+        button { touch-action:manipulation; }
+        :focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+        .skip-link {
+            position:fixed; top:10px; left:12px; z-index:3000; transform:translateY(-160%);
+            padding:10px 14px; border-radius:10px; background:var(--text); color:var(--bg);
+            font-size:0.82rem; font-weight:700; text-decoration:none; transition:transform var(--transition-fast);
+        }
+        .skip-link:focus { transform:translateY(0); }
+
+        /* ===== 导航栏 ===== */
+        .nav-bar {
+            position: fixed; top:0; left:0; right:0; z-index:1000;
+            height: var(--nav-height);
+            background: rgba(7,11,18,0.78);
+            border-bottom: 1px solid var(--border);
+            display:flex; align-items:center; justify-content:center;
+            transition: background var(--transition), border-color var(--transition);
+            transform: translate3d(0,0,0);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.16);
+            backface-visibility:hidden; overflow:hidden;
+            backdrop-filter:blur(18px) saturate(140%);
+            -webkit-backdrop-filter:blur(18px) saturate(140%);
+        }
+        :root[data-theme="light"] .nav-bar { background:rgba(255,255,255,0.82); }
+        .nav-inner {
+            width:100%; max-width:1120px; padding:0 24px;
+            display:flex; align-items:center; justify-content:space-between;
+            gap:8px;
+        }
+        .nav-brand { font-weight:800; font-size:1rem; color:var(--text); white-space:nowrap; letter-spacing:0.08em; text-transform:uppercase; text-shadow:0 0 12px rgba(0,240,255,0.25); position:relative; }
+        .nav-links {
+            display:flex; gap:4px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch;
+        }
+        .nav-links::-webkit-scrollbar { display:none; }
+        .nav-links a {
+            flex:0 0 auto; text-decoration:none; color:var(--text-secondary);
+            font-size:0.74rem; padding:7px 10px; border-radius:8px;
+            white-space:nowrap; font-weight:500; letter-spacing:0.02em;
+            text-transform:uppercase; transition:color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+            border:1px solid transparent;
+        }
+        .nav-links a:hover, .nav-links a:focus-visible {
+            color:var(--primary); background:rgba(0,240,255,0.08);
+            border-color: rgba(0,240,255,0.3);
+            box-shadow: 0 0 12px rgba(0,240,255,0.2);
+            outline:none;
+        }
+        .nav-links a[aria-current="true"] {
+            color:var(--text); background:rgba(33,220,232,0.11); border-color:rgba(33,220,232,0.22);
+        }
+
+        .nav-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+        .btn-icon {
+            width:36px; height:36px; border-radius:8px; border:1px solid var(--border);
+            background:var(--surface); cursor:pointer; display:flex; align-items:center; justify-content:center;
+            color:var(--text-secondary); transition:background-color var(--transition), color var(--transition), transform var(--transition-fast), border-color var(--transition);
+        }
+        .btn-icon:hover { background:rgba(0,240,255,0.08); color:var(--primary); border-color:rgba(0,240,255,0.4); box-shadow:0 0 12px rgba(0,240,255,0.15); }
+        .btn-icon:active { transform:scale(0.92); }
+        .btn-icon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+
+        /* ===== 主容器 ===== */
+        .main-container { max-width:1120px; margin:0 auto; padding: calc(var(--nav-height) + 24px) 20px 72px; }
+
+        /* ===== 通用区块 ===== */
+        .section { margin-bottom:52px; contain:layout paint style; }
+        .section-title {
+            font-size:1.35rem; font-weight:800; margin:0 0 22px 18px; color:var(--text);
+            letter-spacing:0.04em;
+            position:relative; display:inline-block;
+        }
+        .section-intro { max-width:640px; margin:-10px 0 22px; color:var(--text-muted); font-size:0.86rem; line-height:1.7; }
+
+        .card {
+            background:var(--card-gradient); border-radius:var(--radius); padding:22px;
+            border:1px solid var(--border);
+            box-shadow:var(--shadow); transition:transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+            position:relative; transform:translate3d(0,0,0);
+        }
+        .card:hover { transform:translateY(-3px); border-color:rgba(33,220,232,0.4); box-shadow:var(--shadow-md); }
+
+        /* ===== Hero ===== */
+        .hero {
+            text-align:center; padding:46px 22px 40px; margin-bottom:48px;
+            background: linear-gradient(145deg, rgba(17,34,52,0.96) 0%, rgba(8,14,24,0.98) 65%, rgba(19,9,28,0.92) 100%);
+            color:var(--text);
+            border:1px solid var(--border); box-shadow:var(--shadow-lg);
+            border-radius:var(--radius-lg); position:relative; overflow:hidden;
+            transform:translate3d(0,0,0);
+        }
+        :root[data-theme="light"] .hero { background:linear-gradient(145deg,#ffffff 0%,#eef8fa 68%,#faf2f6 100%); }
+        .hero-avatar {
+            width:94px; height:94px; border-radius:24px;
+            background:var(--surface);
+            margin:0 auto 14px; display:flex; align-items:center; justify-content:center;
+            font-size:2.15rem; font-weight:800; color:var(--primary);
+            border:1px solid rgba(33,220,232,0.65);
+            box-shadow:0 18px 40px rgba(0,0,0,0.22), inset 0 0 24px rgba(33,220,232,0.1);
+            position:relative; z-index:1; transform:translate3d(0,0,0);
+        }
+        .hero-kicker { margin-bottom:8px; color:var(--primary); font-size:0.72rem; font-weight:800; letter-spacing:0.16em; text-transform:uppercase; }
+        .hero h1 { font-size:clamp(2rem,7vw,3.7rem); margin-bottom:8px; font-weight:850; letter-spacing:0.02em; line-height:1.04; position:relative; z-index:1; text-shadow:0 0 30px rgba(0,240,255,0.28); }
+        .hero-subtitle { font-size:1rem; color:var(--text-secondary); margin-bottom:10px; position:relative; z-index:1; font-weight:500; letter-spacing:0.02em; }
+        .hero-intro { max-width:620px; margin:0 auto 24px; color:var(--text-muted); font-size:0.85rem; line-height:1.75; }
+        .hero-status { display:inline-flex; align-items:center; gap:7px; color:var(--text-secondary); font-size:0.72rem; font-weight:650; }
+        .hero-status::before { content:''; width:7px; height:7px; border-radius:50%; background:#53df8a; box-shadow:0 0 12px rgba(83,223,138,0.7); }
+        .hero-badges {
+            display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+            margin-bottom:26px; max-width:720px; margin-left:auto; margin-right:auto;
+            position:relative; z-index:1;
+        }
+        .hero-badge {
+            padding:8px 11px; border-radius:999px; font-size:0.69rem;
+            background:rgba(0,240,255,0.06);
+            border:1px solid rgba(0,240,255,0.22);
+            text-align:center; white-space:nowrap;
+            font-weight:500; color:var(--primary-light); letter-spacing:0.02em;
+            transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        .hero-badge:hover { background:rgba(0,240,255,0.14); border-color:rgba(0,240,255,0.45); transform:translateY(-2px); box-shadow:0 0 14px rgba(0,240,255,0.2); }
+        .hero-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; position:relative; z-index:1; }
+        .btn {
+            display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:11px 20px; border-radius:10px;
+            font-size:0.78rem; font-weight:700; cursor:pointer; border:none; text-decoration:none;
+            letter-spacing:0.06em;
+            transition:transform var(--transition), background-color var(--transition), box-shadow var(--transition); white-space:nowrap;
+            position:relative; overflow:hidden;
+        }
+        .btn span { position:relative; z-index:1; display:inline-block; }
+        .btn-primary { background:var(--primary); color:#05070a; }
+        .btn-primary:hover { transform:scale(1.03); box-shadow:0 0 32px rgba(0,240,255,0.55); }
+        .btn-outline { background:transparent; color:var(--primary); border:1px solid var(--primary); text-transform:none; }
+        .btn-outline:hover { background:rgba(0,240,255,0.12); box-shadow:0 0 24px rgba(0,240,255,0.3); }
+        .btn:active { transform:scale(0.97); }
+
+        /* ===== 亮点卡片 ===== */
+        .highlights-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+        .highlight-card { text-align:left; padding:22px 18px; min-height:124px; display:flex; flex-direction:column; justify-content:flex-end; }
+        .highlight-card:hover { transform:translateY(-4px); }
+        .highlight-number { font-size:2.3rem; font-weight:850; color:var(--text); letter-spacing:-0.04em; line-height:1; margin-bottom:10px; text-shadow:0 0 18px rgba(0,240,255,0.25); }
+        .highlight-label { font-size:0.75rem; color:var(--text-secondary); font-weight:600; letter-spacing:0.03em; }
+
+        /* ===== Tabs ===== */
+        .tabs-container { overflow:hidden; border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); }
+        .tabs-nav {
+            display:flex; gap:4px; padding:4px; margin-bottom:0;
+            background:var(--surface-alt); overflow-x:auto; scrollbar-width:none;
+            border-bottom:1px solid var(--border);
+        }
+        .tabs-nav::-webkit-scrollbar { display:none; }
+        .tabs-nav button {
+            flex:0 0 auto; padding:8px 16px; font-size:0.82rem; font-weight:600; border:none;
+            background:transparent; color:var(--text-secondary); cursor:pointer; white-space:nowrap;
+            border-radius:4px; transition:color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+            text-transform:uppercase; letter-spacing:0.02em;
+        }
+        .tabs-nav button[aria-selected="true"] { color:var(--primary); background:rgba(0,240,255,0.1); box-shadow:0 0 12px rgba(0,240,255,0.15); }
+        .tabs-panel { display:none; padding:20px; animation:fadeSlideIn 350ms cubic-bezier(0.25,0.1,0.25,1); }
+        .tabs-panel[aria-hidden="false"] { display:block; }
+        @keyframes fadeSlideIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+        /* ===== 时间线 ===== */
+        .timeline { position:relative; padding-left:24px; }
+        .timeline::before { content:''; position:absolute; left:5px; top:8px; bottom:8px; width:2px; background:linear-gradient(180deg, var(--primary), var(--accent)); opacity:0.4; }
+        .timeline-item { position:relative; margin-bottom:20px; padding-left:16px; }
+        .timeline-dot { position:absolute; left:-19px; top:6px; width:12px; height:12px; border-radius:50%; background:var(--bg); border:2px solid var(--primary); box-shadow:0 0 10px rgba(0,240,255,0.4); transition:transform var(--transition), box-shadow var(--transition); }
+        .timeline-item:hover .timeline-dot { transform:scale(1.25); box-shadow:0 0 16px rgba(0,240,255,0.7); }
+        .timeline-header { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-bottom:6px; }
+        .timeline-title { font-weight:600; font-size:0.95rem; color:var(--text); }
+        .timeline-date { font-size:0.78rem; color:var(--text-muted); }
+        .timeline-list li { font-size:0.85rem; color:var(--text-secondary); margin-bottom:5px; padding-left:16px; position:relative; line-height:1.5; }
+        .timeline-list li::before { content:''; position:absolute; left:2px; top:9px; width:5px; height:5px; border-radius:50%; background:var(--accent); box-shadow:0 0 6px rgba(255,42,109,0.6); }
+
+        /* ===== 学生职务 ===== */
+        .roles-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+        .role-card { padding:16px; border:1px solid var(--border); border-radius:10px; background:var(--surface-alt); }
+        .role-period { display:block; color:var(--primary); font-size:0.74rem; font-weight:700; letter-spacing:0.04em; margin-bottom:6px; }
+        .role-school { color:var(--text-muted); font-size:0.78rem; margin-bottom:12px; }
+        .role-list { display:flex; flex-wrap:wrap; gap:7px; }
+        .role-chip { display:inline-flex; align-items:center; padding:6px 9px; border-radius:6px; color:var(--text); background:rgba(255,42,109,0.08); border:1px solid rgba(255,42,109,0.24); font-size:0.8rem; font-weight:600; }
+        @media (max-width:639px) { .roles-grid { grid-template-columns:1fr; } }
+
+        /* ===== 项目卡片 ===== */
+        .projects-grid { display:grid; grid-template-columns:1fr; gap:12px; }
+        .project-tags { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+        .project-tag { font-size:0.72rem; padding:4px 12px; border-radius:4px; background:rgba(0,240,255,0.08); color:var(--primary); font-weight:500; border:1px solid rgba(0,240,255,0.2); }
+        .project-card h4 { font-size:1.05rem; margin-bottom:6px; font-weight:600; }
+        .project-card p { font-size:0.85rem; color:var(--text-secondary); line-height:1.5; }
+
+        /* ===== 证书分类 ===== */
+        .cert-category { margin-bottom:28px; }
+        .cert-category-header {
+            font-size:1.05rem; font-weight:600; margin-bottom:14px; color:var(--text);
+            display:flex; align-items:center; gap:8px; letter-spacing:0.02em; text-transform:uppercase;
+        }
+        .cert-category-header .cat-icon { font-size:1.3rem; }
+        .cert-category-count { font-size:0.75rem; color:var(--primary); font-weight:500; margin-left:auto; border:1px solid rgba(0,240,255,0.25); padding:2px 10px; border-radius:4px; background:rgba(0,240,255,0.06); }
+        /* 证书网格 */
+        .certs-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:10px; }
+        .cert-card { text-align:center; cursor:pointer; padding:12px; }
+        .cert-card:hover { transform:translateY(-6px); }
+        .cert-icon {
+            width:100%; aspect-ratio:4/3; display:flex; align-items:center; justify-content:center;
+            overflow:hidden; border-radius:12px; background:var(--surface-alt); margin-bottom:12px; position:relative;
+            transition:transform var(--transition);
+            border:1px solid var(--border);
+        }
+        .cert-card:hover .cert-icon { transform:scale(1.02); border-color:rgba(0,240,255,0.4); }
+        .cert-icon img { max-width:100%; max-height:100%; object-fit:contain; transition:transform 0.3s; image-orientation: none; }
+        .cert-icon img.cert-document { width:100%; height:100%; max-width:none; max-height:none; object-fit:cover; object-position:center top; }
+        .cert-icon .fallback-icon { font-size:2.4rem; position:absolute; display:none; }
+        .cert-name { font-weight:600; font-size:0.82rem; color:var(--text); }
+        .cert-issuer { font-size:0.72rem; color:var(--text-muted); margin-top:2px; }
+        .cert-badge-mini { font-size:0.65rem; padding:2px 10px; border-radius:4px; background:rgba(255,42,109,0.1); color:var(--accent); display:inline-block; margin-top:6px; font-weight:500; border:1px solid rgba(255,42,109,0.2); }
+        .cert-badge-mini.cert-badge-impact { background:rgba(83,223,138,0.1); color:#53df8a; border-color:rgba(83,223,138,0.28); }
+
+        /* ===== 技能 ===== */
+        .skills-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+        .skill-card h4 { font-size:1rem; font-weight:600; margin-bottom:14px; letter-spacing:0.02em; text-transform:uppercase; }
+        .skill-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+        .skill-name { flex:0 0 80px; font-size:0.82rem; font-weight:500; color:var(--text-secondary); }
+        .skill-badge-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+        .skill-badge { font-size:0.72rem; padding:5px 12px; border-radius:4px; background:rgba(0,240,255,0.08); color:var(--primary); border:1px solid rgba(0,240,255,0.2); font-weight:500; transition:transform var(--transition), box-shadow var(--transition); }
+        .skill-badge:hover { transform:scale(1.05); box-shadow:0 0 10px rgba(0,240,255,0.2); }
+
+        /* ===== 个人价值卡片 ===== */
+        .values-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+        .value-card { padding:20px; display:flex; flex-direction:column; gap:10px; cursor:default; }
+        .value-icon { font-size:2rem; width:48px; height:48px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:rgba(0,240,255,0.08); margin-bottom:4px; border:1px solid rgba(0,240,255,0.2); box-shadow:0 0 12px rgba(0,240,255,0.1); }
+        .value-title { font-size:1rem; font-weight:600; margin:0; letter-spacing:0.02em; text-transform:uppercase; color:var(--primary); }
+        .value-desc { font-size:0.82rem; color:var(--text-secondary); line-height:1.55; margin:0; }
+
+        /* ===== 教育卡片 ===== */
+        .edu-cert-grid { display:grid; grid-template-columns:1fr; gap:14px; }
+        .info-card h4 { font-size:1rem; font-weight:600; margin-bottom:12px; letter-spacing:0.02em; text-transform:uppercase; }
+        .info-card ul { list-style:none; }
+        .info-card ul li { font-size:0.85rem; color:var(--text-secondary); padding:4px 0 4px 16px; position:relative; line-height:1.5; }
+        .info-card ul li::before { content:''; position:absolute; left:0; top:11px; width:6px; height:6px; border-radius:50%; background:var(--primary); box-shadow:0 0 8px rgba(0,240,255,0.5); }
+
+        /* ===== 模态框 ===== */
+        .modal-overlay {
+            position:fixed; inset:0; z-index:2000;
+            background:rgba(5,7,10,0.9); display:flex; align-items:center; justify-content:center;
+            opacity:0; pointer-events:none; transition:opacity 300ms ease;
+        }
+        .modal-overlay.active { opacity:1; pointer-events:auto; }
+        .modal-content {
+            max-width:96vw; max-height:90vh; background:var(--surface); border-radius:var(--radius);
+            padding:14px; border:1px solid var(--border);
+            display:flex; flex-direction:column; align-items:center; position:relative;
+            transform:scale(0.95); transition:transform 350ms cubic-bezier(0.34,1.56,0.64,1);
+        }
+        .modal-overlay.active .modal-content { transform:scale(1); }
+        .modal-content img { max-width:100%; max-height:60vh; object-fit:contain; border-radius:14px; transition:transform 0.2s; }
+        .modal-close {
+            position:absolute; top:12px; right:14px; width:32px; height:32px; border-radius:8px;
+            background:rgba(0,240,255,0.08); color:var(--primary); border:1px solid rgba(0,240,255,0.3); font-size:1.1rem; cursor:pointer;
+            display:flex; align-items:center; justify-content:center; transition:background-color var(--transition), transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        .modal-close:hover { background:rgba(0,240,255,0.16); transform:scale(1.05); box-shadow:0 0 14px rgba(0,240,255,0.25); }
+        .modal-caption { margin-top:12px; font-weight:600; font-size:0.95rem; color:var(--text); }
+
+        .back-to-top {
+            position:fixed; bottom:24px; right:24px; width:46px; height:46px; border-radius:2px;
+            background:var(--surface); color:var(--primary); border:1px solid var(--border); cursor:pointer;
+            display:flex; align-items:center; justify-content:center; opacity:0; transform:translateY(20px) scale(0.8);
+            pointer-events:none; transition:opacity var(--transition-spring), transform var(--transition-spring), box-shadow var(--transition); z-index:999; font-size:1.2rem;
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+        .back-to-top.visible { opacity:1; transform:translateY(0) scale(1); pointer-events:auto; }
+        .back-to-top:hover { transform:translateY(-2px) scale(1.05); box-shadow:0 0 20px rgba(0,240,255,0.25); }
+
+        /* ===== 游戏开发卡片 ===== */
+        .games-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+        .game-card { cursor:pointer; display:flex; flex-direction:column; gap:12px; }
+        .game-preview {
+            width:100%; aspect-ratio:16/9; border-radius:14px; overflow:hidden;
+            background: linear-gradient(135deg,#05070a 0%,#0a1525 50%,#1a0b2e 100%);
+            border:1px solid var(--border);
+            display:flex; align-items:center; justify-content:center; position:relative;
+            transition: transform 300ms cubic-bezier(0.22,1,0.36,1), border-color 300ms;
+        }
+        .game-card:hover .game-preview { transform:scale(1.03); border-color:rgba(0,240,255,0.45); }
+        .game-icon { font-size:3rem; opacity:0.75; transition:transform 300ms cubic-bezier(0.22,1,0.36,1), opacity 300ms; }
+        .game-card:hover .game-icon { transform:scale(1.15); opacity:1; }
+        .game-play-hint {
+            position:absolute; bottom:10px; left:50%; transform:translateX(-50%) translateY(6px);
+            padding:6px 14px; border-radius:980px; font-size:0.72rem; font-weight:500; color:#fff;
+            background:rgba(0,0,0,0.45); opacity:0; transition:opacity 300ms, transform 300ms;
+            pointer-events:none; white-space:nowrap;
+        }
+        .game-card:hover .game-play-hint { opacity:1; transform:translateX(-50%) translateY(0); }
+        .game-card:focus-visible .game-play-hint { opacity:1; transform:translateX(-50%) translateY(0); }
+        .game-title { font-size:1.05rem; font-weight:600; margin:0; }
+        .game-card p { font-size:0.82rem; color:var(--text-secondary); margin:0; line-height:1.5; }
+
+        /* ===== 游戏模态框 ===== */
+        .game-modal .game-modal-content {
+            width:100vw; height:100vh; max-width:100vw; max-height:100vh;
+            background:var(--surface); border-radius:0; overflow:hidden;
+            display:flex; flex-direction:column; transform:scale(0.92); opacity:0;
+            transition:transform 350ms cubic-bezier(0.34,1.56,0.64,1), opacity 280ms ease;
+            position:relative; border:1px solid var(--border);
+        }
+        .game-modal.active .game-modal-content { transform:scale(1); opacity:1; }
+        .game-modal-header {
+            display:flex; align-items:center; justify-content:space-between; padding:12px 18px;
+            border-bottom:1px solid var(--border); background:var(--surface);
+        }
+        .game-modal-title { font-size:1rem; font-weight:600; margin:0; letter-spacing:0.02em; text-transform:uppercase; }
+        .game-modal-close {
+            width:32px; height:32px; border-radius:8px; border:1px solid rgba(0,240,255,0.3);
+            background:rgba(0,240,255,0.08); color:var(--primary); font-size:1.4rem; cursor:pointer;
+            display:flex; align-items:center; justify-content:center;
+            transition:background-color var(--transition), transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+        .game-modal-close:hover { background:rgba(0,240,255,0.16); transform:scale(1.05); box-shadow:0 0 14px rgba(0,240,255,0.25); }
+        .game-modal-frame { flex:1; width:100%; border:none; background:#000; }
+
+        /* 游戏运行时让底层页面退出绘制与动画合成，把资源留给 Canvas。 */
+        body.game-active > :not(#gameModal) { visibility:hidden; }
+        body.game-active > :not(#gameModal),
+        body.game-active > :not(#gameModal) * { animation-play-state:paused !important; }
+
+        .toast {
+            position:fixed; bottom:90px; left:50%;
+            background:var(--surface); color:var(--primary); padding:12px 24px; border-radius:4px; font-size:0.85rem;
+            z-index:2000; opacity:0; transition:opacity 350ms cubic-bezier(0.34,1.56,0.64,1), transform 350ms cubic-bezier(0.34,1.56,0.64,1); white-space:nowrap;
+            font-weight:500; transform:translateX(-50%) translateY(30px);
+            border:1px solid var(--border); box-shadow:0 0 24px rgba(0,240,255,0.15);
+        }
+        .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+        /* ===== 滚动渐入动画 ===== */
+        .reveal { opacity:0; transform:translateY(24px); transition:opacity 600ms ease, transform 600ms cubic-bezier(0.25,0.1,0.25,1); }
+        .reveal.visible { opacity:1; transform:translateY(0); }
+
+        /* ===== 滚动进度条（纯CSS scroll-timeline，回退JS scaleX） ===== */
+        .scroll-progress {
+            position:fixed; top:0; left:0; height:3px; width:100%; z-index:1100;
+            background:linear-gradient(90deg, var(--primary), var(--accent));
+            transform-origin: left center;
+            transform: scaleX(0);
+            will-change:transform;
+        }
+        @supports (animation-timeline: scroll()) {
+            .scroll-progress {
+                animation: grow-progress auto linear;
+                animation-timeline: scroll();
+            }
+            @keyframes grow-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        }
+
+        /* ===== Hero 视差容器（无JS驱动，只进入时一次性动画） ===== */
+        .hero-content { transform:translate3d(0,0,0); contain:layout paint; backface-visibility:hidden; }
+
+        /* ===== 卡片交错渐入 ===== */
+        .stagger-item { opacity:0; transform:translateY(20px) scale(0.96); transition:opacity 500ms ease, transform 600ms cubic-bezier(0.25,0.1,0.25,1); }
+        .stagger-item.visible { opacity:1; transform:translateY(0) scale(1); }
+
+        /* ===== 卡片内容层级 ===== */
+        .card { position:relative; overflow:hidden; isolation:isolate; background:var(--card-gradient); transform:translate3d(0,0,0); }
+        .card > * { position:relative; z-index:1; }
+
+        /* ===== Section标题一次性进入动画 ===== */
+        .section-title {
+            transition: transform var(--transition-slow), opacity var(--transition-slow);
+            transform-origin: left center;
+            transform: scale(0.92);
+            opacity: 0;
+        }
+        .section-title.visible { transform: scale(1); opacity: 1; }
+
+        /* ===== 桌面端增强 ===== */
+        @media (min-width: 640px) {
+            .nav-inner { padding:0 24px; }
+            .nav-brand { font-size:1.1rem; }
+            .nav-links a { font-size:0.78rem; padding:6px 12px; }
+            .main-container { padding: calc(var(--nav-height) + 28px) 28px 84px; }
+            .section { margin-bottom:68px; }
+            .section-title { font-size:1.7rem; margin-bottom:28px; }
+            .hero { padding:64px 42px 56px; margin-bottom:64px; border-radius:var(--radius-xl); }
+            .hero-avatar { width:108px; height:108px; font-size:2.5rem; }
+            .hero-badges { margin-bottom:30px; }
+            .hero-actions { gap:12px; }
+            .btn { padding:13px 28px; font-size:0.8rem; }
+            .highlights-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .projects-grid { grid-template-columns:repeat(auto-fit, minmax(300px,1fr)); }
+            .skills-grid { grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); }
+            .edu-cert-grid { grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); }
+            .certs-grid { grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:14px; }
+            .cert-card { padding:14px; }
+            .highlight-number { font-size:2.6rem; }
+            .modal-content { max-width:90vw; max-height:85vh; border-radius:var(--radius-xl); padding:20px; }
+            .game-modal .game-modal-content { width:min(92vw, 960px); height:min(90vh, 800px); border-radius:var(--radius-xl); }
+        }
+
+        @media (min-width: 960px) {
+            .main-container { padding-left:24px; padding-right:24px; }
+            .hero { text-align:left; padding:74px 68px; }
+            .hero-content { display:grid; grid-template-columns:142px minmax(0,1fr); gap:0 42px; align-items:center; }
+            .hero-visual { display:flex; min-height:180px; flex-direction:column; align-items:center; justify-content:center; }
+            .hero-avatar { margin:0 0 16px; }
+            .hero-intro { margin-left:0; }
+            .hero-badges { justify-content:flex-start; margin-left:0; margin-right:0; }
+            .hero-actions { justify-content:flex-start; }
+            .highlights-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+        }
+
+        /* ===== 小屏手机端微调 ===== */
+        @media (max-width: 639px) {
+            :root { --nav-height:106px; }
+            .nav-bar { overflow:visible; }
+            .nav-inner { height:100%; display:grid; grid-template-columns:1fr auto; grid-template-rows:55px 51px; gap:0 12px; padding:0 14px; }
+            .nav-brand { grid-column:1; grid-row:1; }
+            .nav-actions { grid-column:2; grid-row:1; }
+            .nav-links { grid-column:1 / -1; grid-row:2; width:calc(100% + 28px); margin-left:-14px; padding:7px 14px 9px; border-top:1px solid var(--border); }
+            .nav-links a { padding:6px 10px; }
+            .main-container { padding-top:calc(var(--nav-height) + 18px); }
+            .hero { margin-bottom:44px; }
+            .hero-badges { width:calc(100% + 32px); max-width:none; margin-left:-16px; margin-right:-16px; padding:0 16px 6px; flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
+            .hero-badges::-webkit-scrollbar { display:none; }
+            .hero-actions { width:100%; }
+            .hero-actions .btn { flex:1 1 auto; min-width:120px; }
+            .hero-badge { flex:0 0 auto; }
+            .section { margin-bottom:48px; }
+            .modal-content img { max-height:70vh; }
+            .back-to-top { bottom:16px; right:16px; width:42px; height:42px; }
+        }
+
+        /* ===== 打印样式 ===== */
+        @media print {
+            .nav-bar, .back-to-top, .hero-actions, .nav-actions, .toast, .modal-overlay { display:none!important; }
+            .video-media, .video-action { display:none!important; }
+            .video-showcase { display:block!important; break-inside:avoid; }
+            .tabs-panel { display:block!important; }
+            body { background:#fff; color:#000; font-size:12px; }
+            .hero { background:#f0f0f0!important; color:#000!important; border:none; }
+            .hero-badge { background:#e0e0e0; color:#000; border:none; }
+            .card { background:#fff; border:1px solid #ddd; }
+            .cert-icon img { max-width:60px; }
+            .certs-grid { grid-template-columns:repeat(3,1fr); gap:6px; }
+            .reveal, .stagger-item, .section-title { opacity:1!important; transform:none!important; }
+            .main-container { max-width:none; padding:0; }
+        }
+
+        /* ===== 触摸设备：hover 效果改为 active/focus，避免误触残留 ===== */
+        @media (hover: none) {
+            .card:hover { transform:none; border-color:var(--border); }
+            .card:active { transform:translateY(-3px); border-color:rgba(0,240,255,0.55); }
+            .btn:hover { transform:none; box-shadow:none; }
+            .btn:active { transform:scale(0.97); }
+            .hero-badge:hover { transform:none; box-shadow:none; }
+            .nav-links a:hover { background:transparent; border-color:transparent; box-shadow:none; }
+            .nav-links a:active { background:rgba(0,240,255,0.08); border-color:rgba(0,240,255,0.3); }
+        }
+
+        /* ===== 尊重用户减少动画偏好 ===== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+
+        /* ===== Editorial component refinements ===== */
+
+        .nav-bar {
+            height:58px; overflow:visible; background:rgba(245,245,247,.78);
+            border-bottom:1px solid var(--border); box-shadow:none;
+            backdrop-filter:saturate(180%) blur(22px); -webkit-backdrop-filter:saturate(180%) blur(22px);
+        }
+        :root:not([data-theme="light"]) .nav-bar { background:rgba(0,0,0,.72); }
+        .nav-inner { max-width:1180px; min-width:0; padding:0 26px; }
+        .nav-brand {
+            color:var(--text); font-size:.92rem; font-weight:700; letter-spacing:-.02em;
+            text-transform:none; text-shadow:none; text-decoration:none;
+        }
+        .nav-links { flex:1 1 auto; min-width:0; gap:2px; }
+        .nav-links a {
+            color:var(--text-secondary); font-size:.76rem; padding:8px 10px;
+            text-transform:none; letter-spacing:0; border:0; border-radius:999px;
+        }
+        .nav-links a:hover,.nav-links a:focus-visible,.nav-links a[aria-current="true"] {
+            color:var(--text); background:var(--surface-alt); border:0; box-shadow:none;
+        }
+        .nav-actions { gap:8px; }
+        .btn-icon {
+            width:34px; height:34px; border-radius:50%; background:transparent;
+            border:0; color:var(--text-secondary); box-shadow:none;
+        }
+        .btn-icon:hover { background:var(--surface-alt); color:var(--text); border:0; box-shadow:none; }
+
+        .main-container { width:100%; max-width:1180px; min-width:0; padding:92px 24px 104px; }
+        .section {
+            margin-bottom:110px; contain:layout paint; scroll-margin-top:calc(var(--nav-height) + 18px);
+        }
+        .section-kicker {
+            margin-bottom:10px; color:var(--primary); font-size:.72rem; font-weight:750;
+            letter-spacing:.14em; text-transform:uppercase;
+        }
+        .section-title {
+            display:block; margin:0 0 28px; max-width:760px; color:var(--text);
+            font-size:clamp(2rem,4vw,3.35rem); line-height:1.05; font-weight:760;
+            letter-spacing:-.05em; text-transform:none;
+        }
+        /* React Bits StrokeText 的静态站点适配：保留语义化标题，并用原生 CSS
+           完成粗字、细描边与由左至右的填充效果，无需引入 React/GSAP。 */
+        .section-title.stroke-title {
+            --stroke-title-width: .45px;
+            position:relative;
+            isolation:isolate;
+            max-width: min(900px, 100%);
+            font-size:clamp(2.25rem,5.4vw,4.6rem);
+            line-height:1.02;
+            font-weight:900;
+            letter-spacing:-.08em;
+            text-wrap:balance;
+            -webkit-text-stroke:var(--stroke-title-width) currentColor;
+            paint-order:stroke fill;
+            clip-path:inset(0 100% 0 0);
+            transition:
+                clip-path 900ms cubic-bezier(.22,1,.36,1),
+                transform var(--transition-slow),
+                opacity var(--transition-slow);
+            /* 标题必须在观察器不可用或延迟时仍然可见。 */
+            clip-path:none;
+            opacity:1;
+            transform:none;
+        }
+        .section-title.stroke-title::before {
+            content:attr(data-text);
+            position:absolute;
+            inset:0;
+            z-index:-1;
+            color:transparent;
+            -webkit-text-stroke:1.1px currentColor;
+            opacity:.22;
+            transform:translate(.025em,.025em);
+            pointer-events:none;
+            user-select:none;
+        }
+        .section-title.stroke-title.visible { clip-path:none; opacity:1; transform:none; }
+        /* 动态区块的观察器只负责增强动效；即使观察器延迟，也不能隐藏正文。 */
+        .reveal { opacity:1; transform:none; }
+        @media (prefers-reduced-motion: reduce) {
+            .section-title.stroke-title { clip-path:none; }
+        }
+        .section-intro {
+            max-width:660px; margin:-16px 0 34px; color:var(--text-secondary);
+            font-size:1rem; line-height:1.75;
+        }
+        .card {
+            background:var(--card-gradient); border:1px solid var(--border);
+            border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden;
+        }
+        .card:hover { transform:translateY(-4px); border-color:rgba(0,113,227,.25); box-shadow:var(--shadow-md); }
+        .card:focus-visible { border-color:var(--primary); box-shadow:0 0 0 4px var(--primary-bg),var(--shadow-md); outline:none; }
+
+        .hero {
+            min-height:min(720px,calc(100vh - 116px)); display:flex; align-items:center;
+            padding:76px 72px; margin-bottom:110px; text-align:left;
+            background:
+                radial-gradient(circle at 18% 15%,rgba(41,151,255,.24),transparent 34%),
+                radial-gradient(circle at 88% 88%,rgba(175,82,222,.18),transparent 34%),
+                #0b1119;
+            border:1px solid rgba(255,255,255,.24); box-shadow:var(--shadow-lg);
+            border-radius:var(--radius-xl); isolation:isolate;
+        }
+        :root[data-theme="light"] .hero {
+            background:
+                radial-gradient(circle at 18% 15%,rgba(41,151,255,.24),transparent 34%),
+                radial-gradient(circle at 88% 88%,rgba(175,82,222,.18),transparent 34%),
+                #0b1119;
+        }
+        .hero-media {
+            position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+            background:#0b1119;
+        }
+        .hero-media::after {
+            content:''; position:absolute; inset:0;
+            background:
+                linear-gradient(90deg,rgba(4,9,15,.58),rgba(4,9,15,.46) 46%,rgba(4,9,15,.60)),
+                linear-gradient(180deg,rgba(2,6,10,.10),rgba(2,6,10,.48));
+        }
+        .hero-video {
+            display:block; width:100%; height:100%; object-fit:cover; object-position:center center;
+            background:#0b1119; pointer-events:none;
+        }
+        .hero-content {
+            width:100%; display:grid; grid-template-columns:168px minmax(0,1fr);
+            min-width:0; gap:0 48px; align-items:center; contain:none;
+            position:relative; z-index:1;
+        }
+        .hero-copy,.hero-visual { min-width:0; }
+        .hero-visual { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .hero-avatar {
+            display:block; width:124px; height:164px; margin:0 0 18px; border-radius:32px;
+            object-fit:cover; object-position:center 18%; background:var(--surface-alt);
+            border:1px solid rgba(255,255,255,.38); box-shadow:0 24px 50px rgba(0,113,227,.22);
+        }
+        .hero-status { color:var(--text-secondary); font-size:.72rem; white-space:nowrap; }
+        .hero-status::before { width:7px; height:7px; background:#34c759; box-shadow:none; }
+        .hero-kicker { color:var(--primary); font-size:.72rem; letter-spacing:.16em; margin-bottom:14px; }
+        .hero h1 {
+            margin-bottom:12px; font-size:clamp(3.3rem,7vw,5.7rem); line-height:.93;
+            font-weight:780; letter-spacing:-.075em; text-shadow:none;
+        }
+        .hero-subtitle { margin-bottom:18px; color:var(--text); font-size:1.12rem; font-weight:620; }
+        .hero-intro { max-width:700px; margin:0 0 28px; color:var(--text-secondary); font-size:1rem; line-height:1.75; overflow-wrap:anywhere; }
+        .hero-badges { justify-content:flex-start; gap:8px; margin:0 0 32px; }
+        .hero-badge {
+            min-height:32px; padding:7px 12px; display:inline-flex; align-items:center; justify-content:center;
+            color:var(--text-secondary); background:var(--surface-alt);
+            border:0; border-radius:999px; font-size:.72rem; font-weight:560;
+        }
+        .hero-badge:hover { color:var(--text); background:var(--surface-alt); transform:none; box-shadow:none; }
+        .hero-actions { justify-content:flex-start; gap:10px; }
+        .btn {
+            min-height:46px; padding:11px 21px; border-radius:999px; letter-spacing:0;
+            font-size:.84rem; font-weight:650; transition:transform var(--transition-fast),background-color var(--transition-fast),color var(--transition-fast),box-shadow var(--transition-fast);
+        }
+        .btn-primary { background:var(--primary); color:#fff; }
+        .btn-primary:hover { transform:translateY(-1px); background:var(--primary-light); box-shadow:0 10px 24px rgba(0,113,227,.22); }
+        .btn-outline { background:var(--surface-alt); color:var(--text); border:0; }
+        .btn-outline:hover { background:rgba(120,120,128,.18); box-shadow:none; }
+        .btn-text { background:transparent; color:var(--primary); padding-left:10px; padding-right:10px; }
+        .btn-text:hover { background:var(--primary-bg); transform:none; }
+        .phone-link { font-variant-numeric:tabular-nums; white-space:nowrap; }
+        .hero-status { letter-spacing:.01em; }
+        .hero .hero-status { color:rgba(255,255,255,.78); }
+        .hero .hero-kicker { color:#8fc9ff; }
+        .hero h1 { color:#fff; text-shadow:0 3px 26px rgba(0,0,0,.34); }
+        .hero .hero-subtitle { color:rgba(255,255,255,.96); }
+        .hero .hero-intro { color:rgba(255,255,255,.82); }
+        .hero .hero-badge {
+            color:rgba(255,255,255,.88); background:rgba(5,10,16,.62);
+            border:1px solid rgba(255,255,255,.18);
+        }
+        .hero .hero-badge:hover { color:#fff; background:rgba(5,10,16,.72); }
+        .hero .btn-primary { background:#0077ed; color:#fff; }
+        .hero .btn-primary:hover { background:#1687f8; }
+        .hero .btn-outline,.hero .btn-text {
+            color:#fff; background:rgba(5,10,16,.62); border:1px solid rgba(255,255,255,.22);
+        }
+        .hero .btn-outline:hover,.hero .btn-text:hover { color:#fff; background:rgba(5,10,16,.76); }
+
+        .highlights-grid { grid-template-columns:repeat(5,minmax(0,1fr)); gap:14px; }
+        .highlight-card { min-height:150px; padding:24px 20px; justify-content:space-between; }
+        .highlight-number { color:var(--text); font-size:2.65rem; letter-spacing:-.06em; text-shadow:none; }
+        .highlight-label { color:var(--text-secondary); font-size:.78rem; line-height:1.5; }
+
+        .games-grid,.projects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+        .game-card { min-height:100%; padding:16px; gap:14px; }
+        .game-preview { border:0; border-radius:16px; background:radial-gradient(circle at 50% 38%,#263d68,#111827 58%,#05070b); }
+        .game-card:nth-child(2) .game-preview { background:radial-gradient(circle at 50% 45%,#376b57,#142f27 55%,#08140f); }
+        .game-card:hover .game-preview { transform:scale(1.012); border:0; }
+        .game-icon { font-size:3.8rem; opacity:.92; }
+        .game-play-hint { bottom:12px; background:rgba(255,255,255,.9); color:#1d1d1f; font-weight:650; }
+        .game-title { margin-top:2px; font-size:1.2rem; letter-spacing:-.02em; }
+        .game-card p { color:var(--text-secondary); font-size:.88rem; line-height:1.65; }
+
+        .video-showcase {
+            display:grid; grid-template-columns:minmax(0,1.65fr) minmax(270px,.75fr);
+            gap:0; padding:14px; align-items:stretch;
+        }
+        .video-showcase:hover { transform:none; border-color:var(--border); box-shadow:var(--shadow); }
+        .video-media {
+            position:relative; min-width:0; display:flex; align-items:center; overflow:hidden;
+            border-radius:16px;
+            background:radial-gradient(circle at 35% 30%,#243b66 0%,#101827 42%,#050505 78%);
+        }
+        .video-player {
+            display:block; width:100%; height:auto; aspect-ratio:26 / 15;
+            object-fit:contain; background:transparent;
+        }
+        .video-cover {
+            position:absolute; inset:0; z-index:2; width:100%; height:100%; overflow:hidden;
+            display:grid; place-items:center; padding:clamp(20px,4vw,48px); border:0;
+            color:#fff; cursor:pointer; text-align:center;
+            background:
+                linear-gradient(180deg,rgba(4,9,20,.08) 18%,rgba(4,9,20,.84) 100%),
+                radial-gradient(circle at 74% 20%,rgba(41,151,255,.62),transparent 30%),
+                radial-gradient(circle at 18% 86%,rgba(175,82,222,.42),transparent 34%),
+                linear-gradient(135deg,#18233b 0%,#10284a 48%,#070d18 100%);
+            transition:opacity var(--transition),visibility var(--transition),transform var(--transition);
+        }
+        .video-cover::before {
+            content:''; position:absolute; inset:0; opacity:.18; pointer-events:none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),
+                linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px);
+            background-size:48px 48px;
+            mask-image:linear-gradient(135deg,rgba(0,0,0,.85),transparent 72%);
+            -webkit-mask-image:linear-gradient(135deg,rgba(0,0,0,.85),transparent 72%);
+        }
+        .video-cover:hover { transform:scale(1.008); }
+        .video-cover:focus-visible { outline:3px solid #fff; outline-offset:-6px; }
+        .video-cover.is-hidden { opacity:0; visibility:hidden; pointer-events:none; transform:scale(1.025); }
+        .video-cover-frames {
+            position:absolute; inset:12% 7%; display:grid; grid-template-columns:1.1fr .72fr .88fr;
+            gap:clamp(10px,2vw,22px); transform:rotate(-4deg); opacity:.34; pointer-events:none;
+        }
+        .video-cover-frames span {
+            align-self:center; aspect-ratio:16 / 10; border:1px solid rgba(255,255,255,.38);
+            border-radius:clamp(8px,1.5vw,16px); background:rgba(255,255,255,.06);
+            box-shadow:0 18px 45px rgba(0,0,0,.24);
+        }
+        .video-cover-frames span:nth-child(2) { align-self:start; margin-top:6%; }
+        .video-cover-frames span:nth-child(3) { align-self:end; margin-bottom:4%; }
+        .video-cover-content {
+            position:relative; z-index:1; display:flex; flex-direction:column; align-items:center;
+            filter:drop-shadow(0 12px 24px rgba(0,0,0,.28));
+        }
+        .video-play-icon {
+            width:clamp(66px,8vw,88px); height:clamp(66px,8vw,88px); margin-bottom:18px;
+            display:grid; place-items:center; border:1px solid rgba(255,255,255,.58); border-radius:50%;
+            background:rgba(255,255,255,.18); box-shadow:0 20px 50px rgba(0,0,0,.3);
+            backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+            transition:transform var(--transition-spring),background-color var(--transition-fast);
+        }
+        .video-cover:hover .video-play-icon { transform:scale(1.08); background:rgba(255,255,255,.27); }
+        .video-play-icon svg { width:34%; height:34%; margin-left:5%; fill:currentColor; }
+        .video-cover-kicker { margin-bottom:8px; font-size:.68rem; font-weight:760; letter-spacing:.18em; opacity:.76; }
+        .video-cover-title { font-size:clamp(1.35rem,3vw,2.2rem); font-weight:720; letter-spacing:-.035em; }
+        .video-cover-hint { margin-top:9px; font-size:.74rem; font-weight:600; opacity:.72; }
+        .video-copy {
+            min-width:0; padding:clamp(26px,3vw,42px); display:flex;
+            flex-direction:column; align-items:flex-start;
+        }
+        .video-eyebrow {
+            margin-bottom:16px; color:var(--primary); font-size:.7rem;
+            font-weight:750; letter-spacing:.13em; text-transform:uppercase;
+        }
+        .video-copy h3 {
+            margin-bottom:14px; font-size:clamp(1.45rem,2.5vw,2.15rem);
+            line-height:1.12; letter-spacing:-.035em;
+        }
+        .video-description { color:var(--text-secondary); font-size:.9rem; line-height:1.72; }
+        .video-meta { width:100%; margin:24px 0 18px; list-style:none; border-top:1px solid var(--border); }
+        .video-meta li {
+            display:flex; align-items:center; justify-content:space-between; gap:18px;
+            padding:10px 0; border-bottom:1px solid var(--border); font-size:.76rem;
+        }
+        .video-meta span { color:var(--text-muted); }
+        .video-meta strong { min-width:0; color:var(--text); font-weight:620; text-align:right; overflow-wrap:anywhere; }
+        .video-tags { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:26px; }
+        .video-tag {
+            padding:6px 10px; border-radius:999px; background:var(--primary-bg);
+            color:var(--primary-light); font-size:.68rem; font-weight:600;
+        }
+        .video-action {
+            display:inline-flex; align-items:center; justify-content:center; gap:6px;
+            min-height:44px; margin-top:auto; color:var(--primary); font-size:.8rem;
+            font-weight:650; text-decoration:none; border-radius:999px;
+        }
+        .video-action:hover { color:var(--primary-light); }
+
+        /* ===== 才艺展示与音乐制作 ===== */
+        .talent-showcase {
+            display:grid; grid-template-columns:minmax(280px,.82fr) minmax(0,1.18fr);
+            gap:0; padding:14px; align-items:center;
+        }
+        .talent-showcase:hover,.music-showcase:hover { transform:none; border-color:var(--border); box-shadow:var(--shadow); }
+        .talent-media {
+            position:relative; min-width:0; display:flex; align-items:center; justify-content:center; overflow:hidden;
+            border-radius:16px; background:
+                radial-gradient(circle at 18% 18%,rgba(255,159,10,.28),transparent 32%),
+                linear-gradient(145deg,#2b2018 0%,#15171c 54%,#07080a 100%);
+        }
+        .talent-player {
+            display:block; width:100%; max-width:568px; height:auto; aspect-ratio:568 / 320;
+            object-fit:contain; background:#050505;
+        }
+        .talent-cover {
+            position:absolute; inset:0; z-index:2; width:100%; height:100%; overflow:hidden;
+            display:grid; place-items:center; padding:clamp(18px,4vw,42px); border:0;
+            color:#fff; cursor:pointer; text-align:center;
+            background:
+                linear-gradient(180deg,rgba(20,12,5,.04) 12%,rgba(8,7,7,.86) 100%),
+                radial-gradient(circle at 76% 18%,rgba(255,183,77,.6),transparent 30%),
+                radial-gradient(circle at 14% 84%,rgba(255,111,48,.42),transparent 36%),
+                linear-gradient(135deg,#4a2c17 0%,#241b18 50%,#090a0d 100%);
+            transition:opacity var(--transition),visibility var(--transition),transform var(--transition);
+        }
+        .talent-cover::before {
+            content:''; position:absolute; inset:0; opacity:.16; pointer-events:none;
+            background-image:
+                linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),
+                linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);
+            background-size:42px 42px;
+            mask-image:linear-gradient(135deg,rgba(0,0,0,.9),transparent 76%);
+            -webkit-mask-image:linear-gradient(135deg,rgba(0,0,0,.9),transparent 76%);
+        }
+        .talent-cover:hover { transform:scale(1.008); }
+        .talent-cover:focus-visible { outline:3px solid #fff; outline-offset:-6px; }
+        .talent-cover.is-hidden { opacity:0; visibility:hidden; pointer-events:none; transform:scale(1.025); }
+        .talent-cover-content {
+            position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; max-width:100%;
+            filter:drop-shadow(0 12px 24px rgba(0,0,0,.32));
+        }
+        .talent-cover-guitar {
+            width:clamp(64px,9vw,96px); height:clamp(78px,12vw,116px); margin-bottom:5px;
+            display:grid; place-items:center; transform:rotate(-10deg);
+            transition:transform var(--transition-spring),filter var(--transition-fast);
+            filter:drop-shadow(0 18px 24px rgba(0,0,0,.32));
+        }
+        .talent-cover-guitar svg { width:100%; height:100%; overflow:visible; }
+        .talent-cover:hover .talent-cover-guitar { transform:rotate(-10deg) translateY(-5px) scale(1.06); filter:drop-shadow(0 22px 30px rgba(255,159,10,.28)); }
+        .talent-cover-kicker { margin-bottom:4px; font-size:clamp(.56rem,1.1vw,.66rem); line-height:1.2; font-weight:760; letter-spacing:.16em; opacity:.78; }
+        .talent-cover-title { font-size:clamp(1.05rem,2.4vw,1.7rem); line-height:1.1; font-weight:730; letter-spacing:-.035em; }
+        .talent-cover-hint { margin-top:4px; font-size:clamp(.62rem,1.2vw,.74rem); line-height:1.2; font-weight:600; opacity:.74; }
+        .talent-copy {
+            min-width:0; padding:clamp(26px,4vw,48px); display:flex; flex-direction:column; align-items:flex-start;
+        }
+        .talent-copy h3,.music-copy h3 {
+            margin-bottom:14px; font-size:clamp(1.55rem,3vw,2.35rem); line-height:1.08; letter-spacing:-.04em;
+        }
+        .media-status {
+            display:inline-flex; align-items:center; gap:8px; margin-bottom:18px; padding:7px 11px;
+            color:var(--accent); background:var(--accent-bg); border-radius:999px;
+            font-size:.7rem; font-weight:700;
+        }
+        .media-status::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+        .music-showcase {
+            display:grid; grid-template-columns:minmax(280px,.88fr) minmax(0,1.12fr);
+            gap:0; padding:14px; align-items:center;
+        }
+        .music-visual {
+            position:relative; min-height:390px; overflow:hidden; display:grid; place-items:center;
+            aspect-ratio:4 / 5;
+            border-radius:16px; color:#fff; background:
+                radial-gradient(circle at 72% 22%,rgba(100,181,255,.55),transparent 31%),
+                radial-gradient(circle at 18% 82%,rgba(255,159,10,.38),transparent 33%),
+                linear-gradient(145deg,#172d52 0%,#271c46 52%,#0a0b13 100%);
+        }
+        .music-visual::after {
+            content:''; position:absolute; inset:0; opacity:.14; pointer-events:none;
+            background-image:linear-gradient(rgba(255,255,255,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px);
+            background-size:44px 44px; mask-image:linear-gradient(145deg,#000,transparent 78%); -webkit-mask-image:linear-gradient(145deg,#000,transparent 78%);
+        }
+        .music-orbit {
+            position:relative; z-index:1; width:min(70%,260px); aspect-ratio:1; display:grid; place-items:center;
+            border-radius:50%; background:repeating-radial-gradient(circle,rgba(255,255,255,.19) 0 1px,transparent 2px 13px),rgba(7,9,17,.6);
+            border:1px solid rgba(255,255,255,.36); box-shadow:0 30px 70px rgba(0,0,0,.38),inset 0 0 60px rgba(100,181,255,.16);
+        }
+        .music-orbit::before {
+            content:''; width:31%; aspect-ratio:1; border-radius:50%; background:linear-gradient(145deg,#ffb13b,#ff7438);
+            border:8px solid rgba(255,255,255,.16); box-shadow:0 8px 28px rgba(255,116,56,.36);
+        }
+        .music-note {
+            position:absolute; z-index:2; right:12%; top:12%; font-size:clamp(2.2rem,5vw,4rem); line-height:1;
+            filter:drop-shadow(0 12px 28px rgba(0,0,0,.28)); transform:rotate(9deg);
+        }
+        .waveform {
+            position:absolute; z-index:2; left:8%; right:8%; bottom:9%; height:64px;
+            display:flex; align-items:center; justify-content:center; gap:clamp(3px,.7vw,7px);
+        }
+        .waveform span { width:4px; height:var(--wave); border-radius:999px; background:rgba(255,255,255,.72); }
+        .music-copy {
+            min-width:0; padding:clamp(26px,4vw,48px); display:flex; flex-direction:column; align-items:flex-start;
+        }
+        .audio-player { width:100%; min-height:54px; margin:26px 0 22px; color-scheme:light dark; }
+        .music-credit { margin-top:5px; color:var(--text-muted); font-size:.76rem; line-height:1.6; }
+
+        .project-card { min-height:290px; padding:28px; display:flex; flex-direction:column; }
+        .project-index { color:var(--primary); font-size:.74rem; font-weight:750; letter-spacing:.12em; }
+        .project-meta { margin:36px 0 8px; color:var(--text-muted); font-size:.78rem; }
+        .project-card h4 { margin-bottom:14px; font-size:1.35rem; letter-spacing:-.025em; }
+        .project-card p { color:var(--text-secondary); line-height:1.7; }
+        .project-arrow { margin-top:auto; padding-top:28px; color:var(--primary); font-size:.82rem; font-weight:650; }
+        .project-tags { margin-bottom:13px; }
+        .project-tag,.skill-badge {
+            padding:5px 10px; border:0; border-radius:999px; background:var(--primary-bg);
+            color:var(--primary-light); font-size:.7rem;
+        }
+
+        .values-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+        .value-card { min-height:220px; padding:26px; gap:12px; }
+        .value-icon { width:46px; height:46px; background:var(--surface-alt); border:0; border-radius:14px; box-shadow:none; font-size:1.55rem; }
+        .value-title { color:var(--text); font-size:1.05rem; text-transform:none; letter-spacing:-.01em; }
+        .value-desc { color:var(--text-secondary); font-size:.86rem; line-height:1.7; }
+
+        .tabs-container { background:var(--surface); border-radius:var(--radius); box-shadow:var(--shadow); }
+        .tabs-nav { padding:6px; background:var(--surface-alt); border:0; }
+        .tabs-nav button { padding:10px 18px; border-radius:999px; color:var(--text-secondary); text-transform:none; letter-spacing:0; }
+        .tabs-nav button[aria-selected="true"] { color:var(--text); background:var(--surface); box-shadow:0 1px 5px rgba(0,0,0,.08); }
+        .tabs-panel { padding:28px; }
+        .timeline::before { width:1px; background:var(--border); opacity:1; }
+        .timeline-dot { width:10px; height:10px; left:-18px; background:var(--surface); border-color:var(--primary); box-shadow:none; }
+        .timeline-item:hover .timeline-dot { box-shadow:none; }
+        .timeline-list li::before,.info-card li::before { background:var(--primary); box-shadow:none; }
+
+        .skills-grid,.edu-cert-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+        .skill-card,.info-card { padding:26px; }
+        .skill-card h4,.info-card h4 { min-height:28px; text-transform:none; letter-spacing:-.01em; }
+        .skill-row { justify-content:space-between; gap:16px; margin:0; padding:12px 0; border-top:1px solid var(--border); }
+        .skill-name { flex:1; color:var(--text); font-size:.84rem; }
+        .skill-level { color:var(--text-muted); font-size:.72rem; white-space:nowrap; }
+        .info-card ul li { font-size:.86rem; line-height:1.65; }
+
+        .cert-category { margin-bottom:42px; }
+        .cert-category-header { text-transform:none; letter-spacing:-.01em; }
+        .cert-category-count { color:var(--text-muted); background:var(--surface-alt); border:0; border-radius:999px; }
+        .certs-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+        .cert-card { padding:12px; text-align:left; }
+        .cert-card:hover { transform:translateY(-3px)!important; }
+        .cert-icon { border:0; border-radius:14px; background:var(--surface-alt); }
+        .cert-name { font-size:.8rem; line-height:1.45; }
+        .cert-badge-mini { border:0; border-radius:999px; }
+
+        .modal-overlay { padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left)); background:rgba(0,0,0,.76); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); }
+        .modal-content,.game-modal .game-modal-content { border:1px solid var(--border); box-shadow:var(--shadow-lg); }
+        .modal-close,.game-modal-close { border:0; border-radius:50%; background:rgba(120,120,128,.20); color:var(--text); }
+        .back-to-top { width:44px; height:44px; border-radius:50%; clip-path:none; background:var(--surface); color:var(--text); box-shadow:var(--shadow-md); }
+        .back-to-top:hover { box-shadow:var(--shadow-lg); }
+        .toast { color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:999px; box-shadow:var(--shadow-md); }
+
+        .site-footer { padding:0 24px 32px; }
+        .footer-inner {
+            max-width:1132px; margin:0 auto; padding:80px 72px 34px; text-align:center;
+            color:#f5f5f7; background:#101012; border-radius:var(--radius-xl); overflow:hidden;
+            position:relative;
+        }
+        .footer-inner::before { content:''; position:absolute; inset:-50% 15% 35%; background:radial-gradient(circle,rgba(41,151,255,.28),transparent 60%); pointer-events:none; }
+        .footer-inner > * { position:relative; }
+        .footer-eyebrow { margin-bottom:14px; color:#64b5ff; font-size:.74rem; font-weight:750; letter-spacing:.14em; }
+        .footer-inner h2 { max-width:760px; margin:0 auto 18px; font-size:clamp(2rem,5vw,3.8rem); line-height:1.08; letter-spacing:-.055em; }
+        .footer-copy { max-width:600px; margin:0 auto 28px; color:#a1a1a6; line-height:1.75; }
+        .footer-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; }
+        .footer-inner .btn-outline { background:#262628; color:#f5f5f7; }
+        .footer-meta { margin-top:70px; color:#6e6e73; font-size:.72rem; }
+
+        @media (max-width:959px) {
+            .main-container { padding-left:20px; padding-right:20px; }
+            .hero { min-height:auto; padding:62px 44px; }
+            .hero-video { object-position:54% center; }
+            .hero-content { grid-template-columns:126px minmax(0,1fr); gap:34px; }
+            .hero-avatar { width:104px; height:138px; border-radius:28px; }
+            .highlights-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .highlights-grid .highlight-card:nth-child(n+4) { grid-column:span 1; }
+            .values-grid,.skills-grid,.edu-cert-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+            .certs-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .video-showcase { grid-template-columns:1fr; }
+            .video-copy { padding:28px 24px 20px; }
+            .talent-showcase,.music-showcase { grid-template-columns:1fr; }
+            .talent-media { min-height:0; }
+            .music-visual { min-height:330px; aspect-ratio:auto; }
+        }
+
+        @media (max-width:639px) {
+            :root { --nav-height:96px; }
+            .nav-bar { height:var(--nav-height); background:rgba(245,245,247,.94); backdrop-filter:saturate(150%) blur(12px); -webkit-backdrop-filter:saturate(150%) blur(12px); }
+            :root:not([data-theme="light"]) .nav-bar { background:rgba(0,0,0,.9); }
+            .nav-inner { width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:50px 46px; gap:0 10px; padding:0 16px; }
+            .nav-actions > a,.nav-actions #printBtn { display:none; }
+            .nav-links { width:calc(100% + 32px); max-width:calc(100vw + 1px); min-width:0; margin-left:-16px; padding:5px 16px 8px; border-top:1px solid var(--border); scroll-snap-type:x proximity; overscroll-behavior-x:contain; }
+            .nav-links a { padding:7px 11px; scroll-snap-align:start; }
+            .main-container { width:100%; max-width:100%; min-width:0; padding:116px 16px 76px; }
+            .section { margin-bottom:76px; }
+            .section-kicker { margin-bottom:8px; }
+            .section-title { margin-bottom:22px; font-size:clamp(2rem,10vw,2.35rem); overflow-wrap:anywhere; }
+            .section-title.stroke-title { font-size:clamp(2.2rem,12vw,3.2rem); letter-spacing:-.075em; }
+            .section-intro { margin-top:-10px; margin-bottom:26px; font-size:.92rem; }
+            .hero { width:100%; max-width:100%; min-width:0; padding:38px 20px 34px; margin-bottom:76px; border-radius:28px; text-align:center; }
+            .hero-media::after {
+                background:
+                    linear-gradient(90deg,rgba(4,9,15,.58),rgba(4,9,15,.50),rgba(4,9,15,.60)),
+                    linear-gradient(180deg,rgba(2,6,10,.20),rgba(2,6,10,.58));
+            }
+            .hero-video { object-position:55% center; }
+            .hero-content { display:block; width:100%; min-width:0; }
+            .hero-avatar { width:92px; height:122px; margin:0 auto 12px; border-radius:25px; }
+            .hero-status { margin-bottom:28px; }
+            .hero h1 { font-size:clamp(3rem,16vw,3.55rem); }
+            .hero-subtitle { max-width:100%; font-size:.98rem; overflow-wrap:anywhere; }
+            .hero-intro { margin:0 auto 24px; font-size:.9rem; line-height:1.7; }
+            .hero-badges { width:calc(100% + 40px); max-width:calc(100% + 40px); margin:0 -20px 26px; padding:0 20px 5px; justify-content:flex-start; overscroll-behavior-x:contain; }
+            .hero-actions { width:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:center; }
+            .hero-actions .btn { width:100%; min-width:0; padding-left:12px; padding-right:12px; }
+            .hero-actions .btn-text { background:rgba(5,10,16,.62); }
+            .highlights-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+            .highlight-card { min-height:132px; padding:20px 16px; }
+            .highlight-number { font-size:2.1rem; }
+            .highlights-grid .highlight-card:last-child { grid-column:1 / -1; }
+            .games-grid,.projects-grid,.values-grid,.skills-grid,.edu-cert-grid { grid-template-columns:1fr; }
+            .game-card,.project-card,.value-card,.skill-card,.info-card { padding:18px; }
+            .video-showcase { padding:8px; border-radius:20px; }
+            .video-media { border-radius:14px; }
+            .video-copy { padding:22px 12px 14px; }
+            .video-meta { margin-top:20px; }
+            .video-meta li { align-items:flex-start; }
+            .video-meta strong { max-width:72%; }
+            .video-action { width:100%; background:var(--surface-alt); }
+            .talent-showcase,.music-showcase { padding:8px; border-radius:20px; }
+            .talent-media,.music-visual { border-radius:14px; }
+            .talent-cover { padding:12px; }
+            .talent-cover-guitar { width:58px; height:72px; margin-bottom:4px; }
+            .talent-cover-kicker { letter-spacing:.11em; }
+            .talent-cover-title { font-size:1.12rem; }
+            .talent-cover-hint { margin-top:3px; font-size:.64rem; }
+            .talent-copy,.music-copy { padding:24px 12px 14px; }
+            .music-visual { min-height:280px; }
+            .music-orbit { width:min(66%,220px); }
+            .audio-player { margin-top:22px; }
+            .project-card { min-height:250px; }
+            .tabs-panel { padding:22px 18px; }
+            .certs-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+            .cert-card { padding:9px; }
+            .cert-category-header { font-size:.95rem; }
+            .footer-inner { padding:58px 22px 28px; border-radius:28px; }
+            .site-footer { padding:0 16px 16px; }
+            .footer-meta { margin-top:52px; }
+        }
+
+        @media (max-width:380px) {
+            .main-container { padding-left:12px; padding-right:12px; }
+            .hero { padding-left:16px; padding-right:16px; }
+            .hero-badges { width:calc(100% + 32px); max-width:calc(100% + 32px); margin-left:-16px; margin-right:-16px; padding-left:16px; padding-right:16px; }
+            .highlights-grid,.certs-grid { grid-template-columns:1fr; }
+            .highlights-grid .highlight-card:last-child { grid-column:auto; }
+        }
+
+        @media (hover:none) {
+            .card:hover,.cert-card:hover { transform:none!important; border-color:var(--border); box-shadow:var(--shadow); }
+            .game-card:hover .game-preview { transform:none; }
+            .game-card:hover .game-icon { transform:none; }
+            .game-play-hint { opacity:1; transform:translateX(-50%) translateY(0); }
+        }
+
+        /* ===== PillNav 风格导航（静态站点适配） ===== */
+        .nav-bar {
+            top:12px;
+            height:56px;
+            background:transparent;
+            border:0;
+            box-shadow:none;
+            overflow:visible;
+            pointer-events:none;
+        }
+        .nav-inner {
+            width:calc(100% - 32px);
+            max-width:1180px;
+            min-height:48px;
+            padding:5px 7px;
+            justify-content:flex-start;
+            border-radius:999px;
+            background:rgba(255,255,255,.66);
+            border:1px solid rgba(255,255,255,.68);
+            box-shadow:0 12px 34px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.42);
+            backdrop-filter:saturate(180%) blur(22px);
+            -webkit-backdrop-filter:saturate(180%) blur(22px);
+            pointer-events:auto;
+        }
+        :root:not([data-theme="light"]) .nav-inner {
+            background:rgba(28,28,30,.70);
+            border-color:rgba(255,255,255,.18);
+            box-shadow:0 12px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.10);
+        }
+        .nav-brand {
+            width:42px;
+            height:42px;
+            padding:0;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            flex:0 0 42px;
+            border-radius:50%;
+            background:#fff;
+            color:#1d1d1f;
+            font-size:.76rem;
+            letter-spacing:-.04em;
+            text-transform:none;
+            text-shadow:none;
+        }
+        .nav-links {
+            flex:0 1 auto;
+            width:auto;
+            max-width:calc(100% - 180px);
+            height:42px;
+            padding:3px;
+            gap:3px;
+            align-items:stretch;
+            background:rgba(255,255,255,.58);
+            border-radius:999px;
+        }
+        :root:not([data-theme="light"]) .nav-links { background:rgba(255,255,255,.12); }
+        .nav-links a {
+            position:relative;
+            z-index:0;
+            height:36px;
+            padding:0 13px;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            overflow:hidden;
+            border:0;
+            border-radius:999px;
+            background:rgba(255,255,255,.70);
+            color:#1d1d1f;
+            font-size:.74rem;
+            font-weight:650;
+            transition:color var(--transition-fast),background-color var(--transition-fast),transform var(--transition-fast);
+        }
+        :root:not([data-theme="light"]) .nav-links a {
+            background:rgba(255,255,255,.10);
+            color:rgba(255,255,255,.88);
+        }
+        .nav-links a::before {
+            content:'';
+            position:absolute;
+            z-index:-1;
+            left:50%;
+            bottom:-30px;
+            width:120px;
+            height:120px;
+            border-radius:50%;
+            background:#1d1d1f;
+            transform:translateX(-50%) scale(0);
+            transition:transform 420ms cubic-bezier(.22,1,.36,1);
+        }
+        .nav-links a:hover::before,
+        .nav-links a:focus-visible::before,
+        .nav-links a[aria-current="true"]::before { transform:translateX(-50%) scale(1.25); }
+        .nav-links a:hover,
+        .nav-links a:focus-visible,
+        .nav-links a[aria-current="true"] {
+            background:#f2f2f4;
+            color:#fff;
+            outline:none;
+        }
+        :root:not([data-theme="light"]) .nav-links a:hover,
+        :root:not([data-theme="light"]) .nav-links a:focus-visible,
+        :root:not([data-theme="light"]) .nav-links a[aria-current="true"] { background:rgba(255,255,255,.12); }
+        .nav-actions { gap:3px; }
+        .nav-inner .nav-actions { margin-left:auto; }
+        .nav-actions .btn-icon {
+            width:38px;
+            height:38px;
+            color:#fff;
+            border:0;
+            background:transparent;
+        }
+        .nav-actions .btn-icon:hover { color:#1d1d1f; background:#fff; }
+
+        .contact-icon-btn {
+            width:48px;
+            min-width:48px;
+            height:46px;
+            min-height:46px;
+            padding:0;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            border-radius:50%;
+        }
+        .contact-icon-btn svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .contact-icon-btn:hover { transform:translateY(-2px); }
+        .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+
+        @media (max-width:639px) {
+            .nav-bar { top:8px; height:90px; }
+            .nav-inner {
+                width:calc(100% - 16px);
+                min-height:84px;
+                padding:5px 7px;
+                border-radius:24px;
+                grid-template-rows:44px 36px;
+                gap:0 8px;
+            }
+            .nav-brand { width:38px; height:38px; flex-basis:38px; }
+            .nav-links {
+                width:calc(100% + 14px);
+                height:36px;
+                margin-left:-7px;
+                padding:3px 7px;
+                border-top:1px solid rgba(255,255,255,.14);
+                background:transparent;
+                border-radius:0 0 18px 18px;
+            }
+            .nav-links a { height:30px; padding:0 12px; background:#f2f2f4; font-size:.7rem; }
+            .nav-actions .btn-icon { width:34px; height:34px; }
+        }
+
+        @media print {
+            .nav-bar,.scroll-progress,.back-to-top,.hero-actions,.hero-media,.toast,.modal-overlay,.site-footer { display:none!important; }
+            body { min-width:0; background:#fff!important; color:#111!important; font-size:11px; }
+            .main-container { max-width:none; padding:0!important; }
+            .hero { min-height:0; margin:0 0 28px; padding:30px; background:#f5f5f7!important; color:#111!important; box-shadow:none; border:1px solid #ddd; }
+            .section { margin-bottom:28px; content-visibility:visible; contain:none; break-inside:auto; }
+            .section-title { margin-bottom:14px; font-size:24px; color:#111!important; }
+            .section-intro { margin:-6px 0 16px; color:#444!important; }
+            .card { break-inside:avoid; background:#fff!important; color:#111!important; border:1px solid #ddd; box-shadow:none!important; transform:none!important; }
+            .reveal,.stagger-item,.section-title { opacity:1!important; transform:none!important; }
+            .tabs-panel { display:block!important; }
+            .video-media,.video-action,.talent-media,.music-visual,.audio-player { display:none!important; }
+            .video-showcase,.talent-showcase,.music-showcase { display:block!important; }
+            .certs-grid { grid-template-columns:repeat(4,1fr); }
+            .cert-icon { aspect-ratio:3/2; }
+        }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#mainContent">跳到主要内容</a>
+    <div class="scroll-progress" id="scrollProgress"></div>
+    <nav class="nav-bar" aria-label="页面导航">
+        <div class="nav-inner">
+            <a class="nav-brand" href="#hero" aria-label="返回首页">李嘉祺</a>
+            <div class="nav-links">
+                <a href="#hero">首页</a>
+                <a href="#games">作品</a>
+                <a href="#video-editing">剪辑</a>
+                <a href="#talent">才艺</a>
+                <a href="#music-production">音乐</a>
+                <a href="#projects">项目</a>
+                <a href="#experience">经历</a>
+                <a href="#skills">能力</a>
+                <a href="#certificates">认证</a>
+                <a href="#education">关于</a>
+            </div>
+            <div class="nav-actions">
+                <a class="btn-icon" href="tel:15035289967" aria-label="电话联系" title="电话联系">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 9.73a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92z"/></svg>
+                </a>
+                <button class="btn-icon" id="themeToggle" type="button" aria-label="切换浅色模式" title="切换明暗主题">
+                    <svg id="sunIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                    <svg id="moonIcon" viewBox="0 0 24 24" style="display:none;" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </button>
+                <button class="btn-icon" id="printBtn" type="button" aria-label="打印简历" title="打印简历"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 12H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-container" id="mainContent" tabindex="-1"></main>
+
+    <footer class="site-footer" id="contact">
+        <div class="footer-inner">
+            <p class="footer-eyebrow">保持好奇，持续交付</p>
+            <h2>期待把学习力，转化为解决真实问题的能力。</h2>
+            <p class="footer-copy">如果你正在寻找一位愿意动手、善于协作并持续成长的年轻伙伴，欢迎与我联系。</p>
+            <div class="footer-actions">
+                <button class="btn btn-primary contact-icon-btn js-copy-email" type="button" aria-label="复制邮箱" title="复制邮箱"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="sr-only">复制邮箱</span></button>
+                <a class="btn btn-outline contact-icon-btn phone-link" href="tel:15035289967" aria-label="电话联系" title="电话联系"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5 9 3l2 5-2.2 1.7a14.6 14.6 0 0 0 5.5 5.5L16 13l5 2 .5 2.4a2 2 0 0 1-2.2 2.4C11.4 19 5 12.6 4.2 4.7A2 2 0 0 1 6.6 3.5Z"/></svg><span class="sr-only">电话联系</span></a>
+                <a class="btn btn-outline contact-icon-btn" href="https://github.com/LJQZS08" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 查看" title="在 GitHub 查看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.2-4.5-1.1-4.5-4.8 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.8 1A9.6 9.6 0 0 1 12 6.3c.8 0 1.7.1 2.5.3 2-1.3 2.8-1 2.8-1 .5 1.4.2 2.5.1 2.7.6.7 1 1.6 1 2.7 0 3.7-2.3 4.6-4.5 4.8.4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span class="sr-only">在 GitHub 查看</span></a>
+            </div>
+            <p class="footer-meta">李嘉祺 · Portfolio 2026</p>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="imageModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalCaption" inert>
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose" type="button" aria-label="关闭证书预览">&times;</button>
+            <img src="" alt="" id="modalImage">
+            <p class="modal-caption" id="modalCaption"></p>
+        </div>
+    </div>
+
+    <div class="modal-overlay game-modal" id="gameModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gameModalTitle" inert>
+        <div class="game-modal-content">
+            <div class="game-modal-header">
+                <h3 class="game-modal-title" id="gameModalTitle"></h3>
+                <button class="game-modal-close" id="gameModalClose" type="button" aria-label="关闭游戏">&times;</button>
+            </div>
+            <iframe class="game-modal-frame" id="gameModalFrame" src="about:blank" title="互动作品体验窗口" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function() {
+            const resume = {
+                name: '李嘉祺',
+                phone: '15035289967',
+                emailLocal: '1400989449',
+                emailDomain: 'qq.com',
+                github: 'https://github.com/LJQZS08',
+                hero: {
+                    subtitle: '吕梁学院 · 材料化学专业学生 · AI 工具实践者 · Web 互动创作者',
+                    badges: ['AI 工具实践', 'Web 互动开发', '材料化学', '影像创作', 'Office 办公软件熟练', '课外实践', '架子鼓九级'],
+                    highlights: [
+                        { number: '2款', label: '可在线体验的 Web 游戏' },
+                        { number: '18项', label: '证书、荣誉与感谢信' },
+                        { number: '6位', label: '社区独居老人关怀' },
+                        { number: '30+', label: '科普展示覆盖中学生' },
+                        { number: '100+', label: '校园活动摄影作品' }
+                    ]
+                },
+                values: [
+                    { icon: '🎯', title: '目标导向', desc: '善于把复杂任务拆解为可执行步骤，在科普展示、志愿服务和项目开发中持续交付结果。' },
+                    { icon: '🤝', title: '协作共情', desc: '能与不同年龄、背景的成员高效沟通，乐队合奏与社区服务经历锻炼了团队配合能力。' },
+                    { icon: '⚡', title: '快速学习', desc: '从 AI 认证到游戏开发，保持对新工具、新领域的探索热情，能将所学快速转化为作品。' },
+                    { icon: '🔧', title: '动手实践', desc: '不止停留在理论学习，愿意通过 Canvas 游戏、化学实验、视频剪辑等作品验证想法。' },
+                    { icon: '🌱', title: '持续成长', desc: '从大模型开发到智能体工程，保持对技术前沿的关注，追求每一项技能的精进。' },
+                    { icon: '💡', title: '创意表达', desc: '结合摄影、音乐与技术，用多种媒介呈现想法，让内容既有逻辑也有温度。' }
+                ],
+                experience: {
+                    social: [
+                        { title: '社区养老志愿服务', date: '2025.05', items: ['陪伴独居老人约4小时，覆盖6名老人','协助调研回收有效问卷10份','组织手鼓互动活动，20余老人参与'] },
+                        { title: '校园防疫知识宣传', date: '2022.12', items: ['设计海报发放手册10余份','轮值宣讲覆盖约20人次','知识点知晓率提升约15%'] }
+                    ],
+                    campus: [
+                        { title: '架子鼓演出活动', date: '2019.09 – 2019.10', items: ['校院级汇演2场，担任架子鼓手','协作编排曲目，现场反响良好','提升舞台表现力与团队配合'] },
+                        { title: '校园活动摄影', date: '2025.01', items: ['拍摄运动会、晚会等活动照片100+','作品被学校公众号选用，阅读量80+','出片效率获主办方认可'] },
+                        { title: '高中校园体育竞赛', date: '高中阶段', items: ['参加校园三人篮球并获得亚军','参加羽毛球比赛并获得二等奖'] }
+                    ],
+                    leadership: [
+                        { period: '高中阶段', school: '大同市实验中学', roles: ['学习委员', '学生会组织部部长'] },
+                        { period: '初中阶段', school: '大同市一中', roles: ['生活委员', '纪律委员', '课代表'] },
+                        { period: '小学阶段', school: '大同市第四十五小学校', roles: ['中队委', '小组组长'] }
+                    ]
+                },
+                projects: [
+                    { title: '摄影视频制作', date: '2025.04 – 2025.05', tags: ['摄影','AI工具','视频剪辑'], description: '结合AI知识策划科普短视频1条，负责素材与剪辑。' },
+                    { title: '化学趣味实验改进与展示', date: '2025.03 – 2025.05', tags: ['化学实验','水果电池','科普'], description: '改进水果电池设计，为30余名中学生演示讲解。' }
+                ],
+                games: [
+                    { title: '星舰战争 STARSHIP WARS', path: '飞机大战/index.html', tags: ['HTML5 Canvas','ES6','Web Audio API'], description: '自制竖版飞行射击游戏：三模式剧情/无尽/赏金、五名 Boss、四种可升级武器、技能与连击系统。', highlight: 'Canvas · 飞机大战', icon: '🚀' },
+                    { title: '中式八球 BILLIARDS', path: '台球/index.html', tags: ['HTML5 Canvas','中式八球','Web Audio API'], description: '本地双人中式八球：固定物理、母球击点、辅助线、犯规自由球与标准 8 号球判定。', highlight: 'Canvas · 中式八球', icon: '🎱' },
+                ],
+                video: {
+                    title: '短片剪辑练习',
+                    path: '视频/8月6日(1).mp4',
+                    duration: '00:08',
+                    resolution: '1248 × 720 · 60 fps',
+                    format: 'H.264 · MP4',
+                    tags: ['视频剪辑','横屏短片','节奏练习'],
+                    description: '一段约 8 秒的横屏剪辑成片，重点展示镜头组织、节奏控制与视觉表达。点击播放器即可观看，移动端支持页内播放。'
+                },
+                talent: {
+                    title: '吉他练习片段',
+                    path: './吉他.mp4',
+                    duration: '00:18',
+                    resolution: '568 × 320',
+                    format: 'H.264 / AAC · MP4',
+                    status: '持续学习中',
+                    tags: ['吉他','练习记录','才艺展示'],
+                    description: '一段 18 秒的吉他练习记录。镜头保留真实演奏状态，用短片呈现节奏、手部配合与持续练习的过程。'
+                },
+                musicProduction: {
+                    title: '我的乐曲',
+                    path: './Demo.mp3',
+                    duration: '00:17',
+                    credit: '作曲署名 · 李嘉祺',
+                    year: '2026',
+                    format: 'MP3 · 255 kbps',
+                    tags: ['个人创作','音乐 Demo','旋律记录'],
+                    description: '一段 17 秒的个人音乐 Demo，用简短声音片段记录旋律想法。作品名称、作曲署名与年份均来自音频文件元数据。'
+                },
+                certificates: {
+                    'Datawhale': [
+                        { name: 'AI+ 基础认证', issuer: 'Datawhale', icon: '🐳', image: 'Datawhale AI + .png' },
+                        { name: 'AI+数据分析能力认证', issuer: 'Datawhale', icon: '📊', image: 'Datawhale AI+数据分析能力认证.png' },
+                        { name: 'Agent Engineer', issuer: 'Datawhale', icon: '🤖', image: 'Datawhale Agent Engineer.png' },
+                        { name: 'Prompt Engineering', issuer: 'Datawhale', icon: '💬', image: 'Datawhale prompt .png' },
+                        { name: '大模型开发工程师', issuer: 'Datawhale', icon: '🔧', image: 'Datawhale大模型开发工程师.png' },
+                        { name: 'Agent Engineer', issuer: 'Datawhale', icon: '🤖', image: 'Datawhle Agent Engineer.png' },
+                        { name: 'Fine-tuning Engineer', issuer: 'Datawhale', icon: '🎯', image: 'Datawhle Fine-tuning Engineer .png' }
+                    ],
+                    '科大讯飞': [
+                        { name: 'RAG 技术认证', issuer: '科大讯飞', icon: '🔍', image: '科大讯飞RAG.png' },
+                        { name: 'Prompt Engineering', issuer: '科大讯飞', icon: '💬', image: '科大讯飞prompt .png' },
+                        { name: '模型微调认证', issuer: '科大讯飞', icon: '⚙️', image: '科大讯飞微调.png' },
+                        { name: '智能体开发认证', issuer: '科大讯飞', icon: '🧠', image: '科大讯飞智能体.png' }
+                    ],
+                    '阿里': [
+                        { name: 'AI智能训练师证书', issuer: '阿里巴巴', icon: '🤖', image: '阿里AI智能训练师证书.jpg' },
+                        { name: '智能网联车安全员证书', issuer: '阿里巴巴', icon: '🚗', image: '阿里智能网联车安全员证书.jpg' }
+                    ],
+                    '乐器': [
+                        { name: '架子鼓九级证书', issuer: '中国歌剧舞剧院', icon: '🥁', image: '架子鼓.jpg', rotate: -90 }
+                    ],
+                    '学校': [
+                        { name: '图书捐赠活动感谢信', issuer: '共青团大同市实验中学委员会', date: '2025.12', icon: '📚', image: '图书捐赠.jpg', badge: '公益实践', document: true },
+                        { name: '三好学生', issuer: '大同市第四十五小学校', icon: '⭐', image: '三好学生.jpg', rotate: -90 },
+                        { name: '优秀班干部', issuer: '大同市实验中学 / 大同市第四十五小学校', icon: '📋', image: '优秀班干部 .jpg', rotate: -90 },
+                        { name: '优秀少先队员', issuer: '大同市第四十五小学校', icon: '🧒', image: '优秀少先队员.jpg', rotate: -90 }
+                    ]
+                },
+                skills: {
+                    categories: [
+                        { name: '🎵 音乐演奏', items: [{ name:'架子鼓',level:95},{ name:'手鼓',level:75},{ name:'乐队合奏',level:70},{ name:'吉他',note:'持续学习'}] },
+                        { name: '💻 办公与技术', items: [{ name:'Office',level:80},{ name:'AI工具',level:70},{ name:'摄影后期',level:65},{ name:'视频剪辑',level:60}] },
+                        { name: '🔬 实验与专业', items: [{ name:'化学实验',level:72},{ name:'实验规范',level:78}] },
+                        { name: '🏃 体育项目', items: [{ name:'篮球', note:'兴趣与实践'},{ name:'羽毛球', note:'兴趣与实践'},{ name:'田径', note:'兴趣与实践'}] }
+                    ],
+                    badges: ['🥁 架子鼓九级','🎸 吉他持续学习','🏀 三人篮球亚军','🏸 羽毛球比赛二等奖','🤖 AI训练师','🚗 智能网联车安全员','🐳 Datawhale AI','🔊 讯飞AI认证','🎬 视频剪辑','📋 优秀班干部','⭐ 三好学生','🧒 优秀少先队员']
+                },
+                education: [
+                    { school:'吕梁学院', major:'材料化学', degree:'本科（2026 级）', period:'2026.09 – 预计 2030.06' },
+                    { school:'大同市实验中学', degree:'高中毕业' },
+                    { school:'大同市一中', degree:'初中' },
+                    { school:'大同市第四十五小学校', degree:'小学' }
+                ],
+                languages: ['普通话标准','英语：新概念一水平','篮球 · 团队协作','羽毛球 · 体能素质','田径 · 运动实践']
+            };
+
+            const main = document.getElementById('mainContent');
+            const themeToggle = document.getElementById('themeToggle');
+            const sunIcon = document.getElementById('sunIcon');
+            const moonIcon = document.getElementById('moonIcon');
+            const printBtn = document.getElementById('printBtn');
+            const backToTop = document.getElementById('backToTop');
+            const toast = document.getElementById('toast');
+            const modal = document.getElementById('imageModal');
+            const modalImg = document.getElementById('modalImage');
+            const modalCaption = document.getElementById('modalCaption');
+            const gameModal = document.getElementById('gameModal');
+            const gameModalFrame = document.getElementById('gameModalFrame');
+            const gameModalTitle = document.getElementById('gameModalTitle');
+            const gameModalClose = document.getElementById('gameModalClose');
+            const modalClose = document.getElementById('modalClose');
+            const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let reduceMotion = reduceMotionQuery.matches;
+            const supportsObserver = 'IntersectionObserver' in window;
+
+            function readStoredTheme() {
+                try { return localStorage.getItem('theme'); } catch (_) { return null; }
+            }
+            function storeTheme(theme) {
+                try { localStorage.setItem('theme',theme); } catch (_) {}
+            }
+
+            // 默认使用明亮、克制的作品集主题，同时保留深色模式。
+            function setTheme(t) {
+                if(t==='light') {
+                    document.documentElement.setAttribute('data-theme','light');
+                    sunIcon.style.display='none'; moonIcon.style.display='block';
+                    themeToggle.setAttribute('aria-label','切换深色模式');
+                    document.querySelector('meta[name="theme-color"]').setAttribute('content','#f5f5f7');
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                    sunIcon.style.display='block'; moonIcon.style.display='none';
+                    themeToggle.setAttribute('aria-label','切换浅色模式');
+                    document.querySelector('meta[name="theme-color"]').setAttribute('content','#000000');
+                }
+            }
+            const saved = readStoredTheme();
+            setTheme(saved || 'light');
+            themeToggle.addEventListener('click', ()=>{
+                const next = document.documentElement.hasAttribute('data-theme') ? 'dark' : 'light';
+                storeTheme(next);
+                setTheme(next);
+            });
+            printBtn.addEventListener('click', ()=> window.print());
+
+            // 渲染
+            function el(tag,cls,html) {
+                const e = document.createElement(tag);
+                if(cls) e.className = cls;
+                if(html) e.innerHTML = html;
+                return e;
+            }
+
+            function renderHero() {
+                const sec = el('section','hero');
+                sec.id='hero';
+                sec.innerHTML = `
+                    <div class="hero-media" aria-hidden="true">
+                        <video class="hero-video" muted loop playsinline preload="${reduceMotion ? 'none' : 'metadata'}" poster="./速降-背景封面.jpg" tabindex="-1" disablepictureinpicture disableremoteplayback>
+                            <source src="./速降-背景.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="hero-content">
+                        <div class="hero-visual">
+                            <img class="hero-avatar" src="./大头照.jpg" alt="李嘉祺的个人照片" width="591" height="827" decoding="async" fetchpriority="high">
+                            <span class="hero-status">持续学习 · 持续实践 · 持续创作</span>
+                        </div>
+                        <div class="hero-copy">
+                            <p class="hero-kicker">PORTFOLIO · 2026</p>
+                            <h1>${resume.name}</h1>
+                            <p class="hero-subtitle">${resume.hero.subtitle}</p>
+                            <p class="hero-intro">以材料化学为专业起点，我持续探索 AI 工具、Web 互动开发与影像表达，并把学习过程转化为可体验的游戏、科普实践和影像作品。比起简单罗列技能，我更重视问题拆解、动手验证与持续复盘，希望在每一次实践和协作中，交付清晰、扎实的结果。</p>
+                            <div class="hero-badges">${resume.hero.badges.map(b=>`<span class="hero-badge">${b}</span>`).join('')}</div>
+                            <div class="hero-actions">
+                                <a href="#games" class="btn btn-primary">查看作品</a>
+                                <button class="btn btn-outline contact-icon-btn js-copy-email" type="button" aria-label="复制邮箱" title="复制邮箱"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span class="sr-only">复制邮箱</span></button>
+                                <a href="tel:${resume.phone}" class="btn btn-outline contact-icon-btn phone-link" aria-label="电话联系" title="电话联系"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5 9 3l2 5-2.2 1.7a14.6 14.6 0 0 0 5.5 5.5L16 13l5 2 .5 2.4a2 2 0 0 1-2.2 2.4C11.4 19 5 12.6 4.2 4.7A2 2 0 0 1 6.6 3.5Z"/></svg><span class="sr-only">电话联系</span></a>
+                                <a href="${resume.github}" target="_blank" class="btn btn-text contact-icon-btn" rel="noopener noreferrer" referrerpolicy="strict-origin-when-cross-origin" aria-label="在 GitHub 查看" title="在 GitHub 查看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.2-4.5-1.1-4.5-4.8 0-1.1.4-2 1-2.7-.1-.2-.4-1.3.1-2.7 0 0 .8-.3 2.8 1A9.6 9.6 0 0 1 12 6.3c.8 0 1.7.1 2.5.3 2-1.3 2.8-1 2.8-1 .5 1.4.2 2.5.1 2.7.6.7 1 1.6 1 2.7 0 3.7-2.3 4.6-4.5 4.8.4.3.7 1 .7 1.9v2.8c0 .3.2.6.7.5A9.5 9.5 0 0 0 12 2.5Z"/></svg><span class="sr-only">在 GitHub 查看</span></a>
+                            </div>
+                        </div>
+                    </div>`;
+                return sec;
+            }
+
+            function renderHighlights() {
+                const sec = el('section','section'); sec.id='highlights';
+                sec.innerHTML = '<div class="section-kicker">SELECTED SIGNALS</div><h2 class="section-title">用作品说话</h2><div class="highlights-grid">'+
+                    resume.hero.highlights.map((h,i)=>`<div class="card highlight-card stagger-item" style="transition-delay:${i*80}ms" data-count="${h.number}"><div class="highlight-number" data-target="${h.number}">0</div><div class="highlight-label">${h.label}</div></div>`).join('')+'</div>';
+                return sec;
+            }
+
+            function renderTabs(id, tabsData) {
+                const container = el('div','tabs-container card'); container.id=id;
+                const nav = el('div','tabs-nav'); nav.setAttribute('role','tablist');
+                const panels = [];
+                tabsData.forEach((tab, i) => {
+                    const btn = el('button'); btn.setAttribute('role','tab');
+                    btn.setAttribute('aria-selected', i===0); btn.setAttribute('aria-controls',`panel-${id}-${i}`); btn.id=`tab-${id}-${i}`;
+                    btn.tabIndex = i===0 ? 0 : -1;
+                    btn.textContent = tab.label;
+                    nav.appendChild(btn);
+                    const panel = el('div','tabs-panel'); panel.id = `panel-${id}-${i}`;
+                    panel.setAttribute('role','tabpanel'); panel.setAttribute('aria-hidden', i!==0); panel.setAttribute('aria-labelledby',btn.id);
+                    panel.innerHTML = tab.content;
+                    panels.push(panel);
+                });
+                container.appendChild(nav);
+                panels.forEach(p=>container.appendChild(p));
+                // 事件
+                const btns = [...nav.querySelectorAll('button')];
+                function activate(btn) {
+                    btns.forEach(b=>{ b.setAttribute('aria-selected','false'); b.tabIndex=-1; });
+                    btn.setAttribute('aria-selected','true'); btn.tabIndex=0;
+                    const targetId = btn.getAttribute('aria-controls');
+                    panels.forEach(p=> p.setAttribute('aria-hidden', p.id===targetId?'false':'true'));
+                }
+                nav.addEventListener('click', e=>{
+                    const btn = e.target.closest('button'); if(btn) { activate(btn); btn.focus(); }
+                });
+                nav.addEventListener('keydown', e=>{
+                    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+                    e.preventDefault();
+                    const current = btns.indexOf(document.activeElement);
+                    const next = e.key==='Home' ? 0 : e.key==='End' ? btns.length-1 : (current + (e.key==='ArrowRight'?1:-1) + btns.length) % btns.length;
+                    activate(btns[next]); btns[next].focus();
+                });
+                return container;
+            }
+
+            function renderValues() {
+                const sec = el('section','section'); sec.id='values';
+                sec.innerHTML = '<div class="section-kicker">HOW I WORK</div><h2 class="section-title">我的工作方式</h2><p class="section-intro">把兴趣变成可交付的作品，把复杂任务拆成下一步可以执行的动作。</p>';
+                const grid = el('div','values-grid');
+                resume.values.forEach((v,i)=>{
+                    const card = el('div','card value-card stagger-item');
+                    card.style.transitionDelay = (i*70)+'ms';
+                    card.innerHTML = `
+                        <div class="value-icon">${v.icon}</div>
+                        <h4 class="value-title">${v.title}</h4>
+                        <p class="value-desc">${v.desc}</p>`;
+                    grid.appendChild(card);
+                });
+                sec.appendChild(grid);
+                return sec;
+            }
+
+            function renderExperience() {
+                const sec = el('section','section'); sec.id='experience';
+                sec.innerHTML = '<div class="section-kicker">EXPERIENCE</div><h2 class="section-title">经历与行动</h2><p class="section-intro">在真实场景里练习沟通、协作与交付，用结果复盘成长。</p>';
+                const tabs = [
+                    { label:'社会实践', content: resume.experience.social.map(e=>`
+                        <div class="timeline-item"><div class="timeline-dot"></div>
+                            <div class="timeline-header"><span class="timeline-title">${e.title}</span><span class="timeline-date">${e.date}</span></div>
+                            <ul class="timeline-list">${e.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+                        </div>`).join('') },
+                    { label:'校园活动与学生工作', content: resume.experience.campus.map(e=>`
+                        <div class="timeline-item"><div class="timeline-dot"></div>
+                            <div class="timeline-header"><span class="timeline-title">${e.title}</span><span class="timeline-date">${e.date}</span></div>
+                            <ul class="timeline-list">${e.items.map(i=>`<li>${i}</li>`).join('')}</ul>
+                        </div>`).join('') },
+                    { label:'学生职务', content: `<div class="roles-grid">${resume.experience.leadership.map(e=>`
+                        <article class="role-card"><span class="role-period">${e.period}</span>${e.school?`<div class="role-school">${e.school}</div>`:''}<div class="role-list">${e.roles.map(role=>`<span class="role-chip">${role}</span>`).join('')}</div></article>`).join('')}</div>` }
+                ];
+                sec.appendChild(renderTabs('expTabs', tabs));
+                return sec;
+            }
+
+            function renderProjects() {
+                const sec = el('section','section'); sec.id='projects';
+                sec.innerHTML = '<div class="section-kicker">PROJECTS</div><h2 class="section-title">把想法做出来</h2><p class="section-intro">从科普内容到实验改进，每个项目都尽量留下清晰的过程和可以复述的结果。</p>';
+                const grid = el('div','projects-grid');
+                resume.projects.forEach((p,i)=>{
+                    const card = el('article','card project-card stagger-item');
+                    card.style.transitionDelay = (i*90)+'ms';
+                    card.innerHTML = `<div class="project-index">0${i+1}</div><div class="project-meta">${p.date}</div><h4>${p.title}</h4><div class="project-tags">${p.tags.map(t=>`<span class="project-tag">${t}</span>`).join('')}</div><p>${p.description}</p><span class="project-arrow">项目记录 <span aria-hidden="true">↗</span></span>`;
+                    grid.appendChild(card);
+                });
+                sec.appendChild(grid);
+                return sec;
+            }
+
+            function renderGames() {
+                const sec = el('section','section'); sec.id='games';
+                sec.innerHTML = '<div class="section-kicker">INTERACTIVE WORKS</div><h2 class="section-title">可交互作品</h2><p class="section-intro">打开浏览器即可体验的两个作品，练习了 Canvas、状态管理、输入与声音反馈。</p>';
+                const grid = el('div','games-grid');
+                resume.games.forEach((g,i)=>{
+                    const card = el('div','card game-card stagger-item');
+                    card.style.transitionDelay = (i*80)+'ms';
+                    card.setAttribute('tabindex','0'); card.setAttribute('role','button');
+                    card.setAttribute('aria-label','体验 '+g.title);
+                    card.innerHTML = `
+                        <div class="game-preview">
+                            <div class="game-icon">${g.icon || '🎮'}</div>
+                            <div class="game-play-hint">点击体验</div>
+                        </div>
+                        <h4 class="game-title">${g.title}</h4>
+                        <div class="project-tags">${g.tags.map(t=>`<span class="project-tag">${t}</span>`).join('')}</div>
+                        <p>${g.description}</p>`;
+                    card.addEventListener('click', ()=> openGameModal(g.path, g.title));
+                    card.addEventListener('keydown', e=> { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openGameModal(g.path, g.title); } });
+                    grid.appendChild(card);
+                });
+                sec.appendChild(grid);
+                return sec;
+            }
+
+            function renderVideoEditing() {
+                const v = resume.video;
+                const sec = el('section','section'); sec.id='video-editing';
+                sec.innerHTML = '<div class="section-kicker">VIDEO EDITING</div><h2 class="section-title">视频剪辑作品</h2><p class="section-intro">将摄影与剪辑实践从项目描述变成可以直接观看的作品，保留原片比例并支持全屏播放。</p>';
+                const card = el('article','card video-showcase stagger-item');
+                card.innerHTML = `
+                    <div class="video-media">
+                        <video class="video-player" controls preload="metadata" playsinline width="1248" height="720" aria-label="播放${v.title}">
+                            <source src="${v.path}" type="video/mp4">
+                            您的浏览器不支持 HTML5 视频。<a href="${v.path}">打开视频文件</a>
+                        </video>
+                        <button class="video-cover" type="button" aria-label="播放${v.title}">
+                            <span class="video-cover-frames" aria-hidden="true"><span></span><span></span><span></span></span>
+                            <span class="video-cover-content">
+                                <span class="video-play-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M8.3 5.3a1 1 0 0 1 1.52-.85l10 6.7a1 1 0 0 1 0 1.7l-10 6.7A1 1 0 0 1 8.3 18.7V5.3Z"/></svg>
+                                </span>
+                                <span class="video-cover-kicker">VIDEO EDITING · ${v.duration}</span>
+                                <span class="video-cover-title">${v.title}</span>
+                                <span class="video-cover-hint">点击播放作品</span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="video-copy">
+                        <p class="video-eyebrow">SELECTED CUT · 01</p>
+                        <h3>${v.title}</h3>
+                        <p class="video-description">${v.description}</p>
+                        <ul class="video-meta" aria-label="视频信息">
+                            <li><span>片长</span><strong>${v.duration}</strong></li>
+                            <li><span>画面</span><strong>${v.resolution}</strong></li>
+                            <li><span>格式</span><strong>${v.format}</strong></li>
+                        </ul>
+                        <div class="video-tags">${v.tags.map(t=>`<span class="video-tag">${t}</span>`).join('')}</div>
+                        <a class="video-action" href="${v.path}" target="_blank" rel="noopener noreferrer">单独打开视频 <span aria-hidden="true">↗</span></a>
+                    </div>`;
+                const player = card.querySelector('.video-player');
+                const cover = card.querySelector('.video-cover');
+                cover.addEventListener('click', ()=>{
+                    cover.classList.add('is-hidden');
+                    const playRequest = player.play();
+                    if(playRequest && typeof playRequest.catch === 'function') {
+                        playRequest.catch(()=> cover.classList.remove('is-hidden'));
+                    }
+                });
+                player.addEventListener('play', ()=> cover.classList.add('is-hidden'));
+                player.addEventListener('ended', ()=> cover.classList.remove('is-hidden'));
+                sec.appendChild(card);
+                return sec;
+            }
+
+            function renderTalent() {
+                const talent = resume.talent;
+                const sec = el('section','section'); sec.id='talent';
+                sec.innerHTML = '<div class="section-kicker">TALENT SHOWCASE</div><h2 class="section-title">才艺展示</h2><p class="section-intro">不只罗列兴趣，也用真实片段记录学习过程。这里呈现一段近期的吉他练习。</p>';
+                const card = el('article','card talent-showcase stagger-item');
+                card.innerHTML = `
+                    <div class="talent-media">
+                        <video id="talent-player" class="talent-player audible-media" controls preload="none" playsinline width="568" height="320" aria-label="播放${talent.title}">
+                            <source src="${talent.path}" type="video/mp4">
+                            您的浏览器不支持 HTML5 视频。<a href="${talent.path}">打开吉他练习视频</a>
+                        </video>
+                        <button class="talent-cover" type="button" aria-label="播放${talent.title}" aria-controls="talent-player">
+                            <span class="talent-cover-content">
+                                <span class="talent-cover-guitar" aria-hidden="true">
+                                    <svg viewBox="0 0 120 166" role="presentation">
+                                        <defs>
+                                            <linearGradient id="guitarBodyGradient" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0" stop-color="#ffd27a"/>
+                                                <stop offset=".52" stop-color="#d8792e"/>
+                                                <stop offset="1" stop-color="#8f3c20"/>
+                                            </linearGradient>
+                                            <linearGradient id="guitarNeckGradient" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0" stop-color="#774323"/>
+                                                <stop offset=".5" stop-color="#b66a34"/>
+                                                <stop offset="1" stop-color="#5b2b1b"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <path d="M55 73 32 18l17-6 23 58" fill="url(#guitarNeckGradient)" stroke="rgba(255,255,255,.72)" stroke-width="1.2"/>
+                                        <path d="m43 13 12-4 9 8-14 5z" fill="#d89a52" stroke="rgba(255,255,255,.72)" stroke-width="1.2"/>
+                                        <path d="M53 68c-10-7-24-4-30 7-5 9-1 17 6 21-8 8-8 20 0 27 8 7 19 6 27-1 8 10 22 11 31 3 8-8 8-20-1-28 8-4 11-14 6-23-6-11-23-13-33-6z" fill="url(#guitarBodyGradient)" stroke="rgba(255,255,255,.86)" stroke-width="1.6"/>
+                                        <path d="M57 71c-7 4-10 12-7 19 3 8 11 11 19 8 7-3 10-11 7-19-3-8-11-11-19-8z" fill="#5a2619" opacity=".9"/>
+                                        <ellipse cx="63" cy="80" rx="8" ry="10" fill="#24130f" opacity=".88"/>
+                                        <path d="M42 116c10 5 22 5 34-1" fill="none" stroke="rgba(255,255,255,.34)" stroke-width="2" stroke-linecap="round"/>
+                                        <path d="M48 15 70 77M51 14 73 76M54 13 76 75M57 12 79 74" fill="none" stroke="rgba(255,244,204,.78)" stroke-width=".8"/>
+                                        <path d="M46 18 63 13M49 24 66 19M52 30 69 25M55 36 72 31" stroke="rgba(32,17,12,.68)" stroke-width="1.1"/>
+                                        <circle cx="63" cy="80" r="2.6" fill="#f9cf76"/>
+                                    </svg>
+                                </span>
+                                <span class="talent-cover-kicker">GUITAR PRACTICE · ${talent.duration}</span>
+                                <span class="talent-cover-title">${talent.title}</span>
+                                <span class="talent-cover-hint">点击播放练习片段</span>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="talent-copy">
+                        <p class="video-eyebrow">PRACTICE NOTE · GUITAR</p>
+                        <span class="media-status">${talent.status}</span>
+                        <h3>${talent.title}</h3>
+                        <p class="video-description">${talent.description}</p>
+                        <ul class="video-meta" aria-label="吉他视频信息">
+                            <li><span>片长</span><strong>${talent.duration}</strong></li>
+                            <li><span>画面</span><strong>${talent.resolution}</strong></li>
+                            <li><span>格式</span><strong>${talent.format}</strong></li>
+                        </ul>
+                        <div class="video-tags">${talent.tags.map(t=>`<span class="video-tag">${t}</span>`).join('')}</div>
+                        <a class="video-action" href="${talent.path}" target="_blank" rel="noopener noreferrer">单独打开视频 <span aria-hidden="true">↗</span></a>
+                    </div>`;
+                const player = card.querySelector('.talent-player');
+                const cover = card.querySelector('.talent-cover');
+                cover.addEventListener('click', ()=>{
+                    const playRequest = player.play();
+                    if(playRequest && typeof playRequest.catch === 'function') {
+                        playRequest.catch(()=> cover.focus());
+                    }
+                });
+                player.addEventListener('playing', ()=>{
+                    cover.classList.add('is-hidden');
+                    player.focus();
+                }, {once:false});
+                player.addEventListener('ended', ()=> cover.classList.remove('is-hidden'));
+                player.addEventListener('error', ()=> cover.classList.remove('is-hidden'));
+                player.addEventListener('pause', ()=>{
+                    if(player.currentTime === 0 || player.ended) cover.classList.remove('is-hidden');
+                });
+                sec.appendChild(card);
+                return sec;
+            }
+
+            function renderMusicProduction() {
+                const music = resume.musicProduction;
+                const sec = el('section','section'); sec.id='music-production';
+                sec.innerHTML = '<div class="section-kicker">MUSIC PRODUCTION</div><h2 class="section-title">音乐制作</h2><p class="section-intro">把短暂出现的旋律保存为可以反复聆听的声音草稿，从想法开始积累个人作品。</p>';
+                const card = el('article','card music-showcase stagger-item');
+                const waveHeights = [22,38,54,34,62,46,28,58,42,70,50,30,64,44,26,56,36,48,24];
+                card.innerHTML = `
+                    <div class="music-visual" aria-hidden="true">
+                        <span class="music-note">♫</span>
+                        <span class="music-orbit"></span>
+                        <span class="waveform">${waveHeights.map(height=>`<span style="--wave:${height}px"></span>`).join('')}</span>
+                    </div>
+                    <div class="music-copy">
+                        <p class="video-eyebrow">ORIGINAL DEMO · 01</p>
+                        <span class="media-status">个人创作 Demo</span>
+                        <h3>${music.title}</h3>
+                        <p class="video-description">${music.description}</p>
+                        <audio class="audio-player audible-media" controls preload="metadata" aria-label="播放音乐 Demo：${music.title}">
+                            <source src="${music.path}" type="audio/mpeg">
+                            您的浏览器不支持 HTML5 音频。<a href="${music.path}">打开音乐文件</a>
+                        </audio>
+                        <p class="music-credit">${music.credit} · ${music.year}</p>
+                        <ul class="video-meta" aria-label="音乐 Demo 信息">
+                            <li><span>时长</span><strong>${music.duration}</strong></li>
+                            <li><span>署名</span><strong>${music.credit.replace(' · ','：')}</strong></li>
+                            <li><span>格式</span><strong>${music.format}</strong></li>
+                        </ul>
+                        <div class="video-tags">${music.tags.map(t=>`<span class="video-tag">${t}</span>`).join('')}</div>
+                        <a class="video-action" href="${music.path}" target="_blank" rel="noopener noreferrer">单独打开音频 <span aria-hidden="true">↗</span></a>
+                    </div>`;
+                sec.appendChild(card);
+                return sec;
+            }
+
+            function renderCertificates() {
+                const sec = el('section','section'); sec.id='certificates';
+                sec.innerHTML = '<div class="section-kicker">LEARNING PROOF</div><h2 class="section-title">学习与认证</h2><p class="section-intro">证书是学习过程的记录，不是终点。点击图片可放大查看，共 ' + Object.values(resume.certificates).flat().length + ' 项。</p>';
+                const wrapper = el('div','');
+                const categoryIcons = { 'Datawhale':'🐳', '科大讯飞':'🔊', '阿里':'☁️', '乐器':'🥁', '学校':'🎓' };
+                Object.entries(resume.certificates).forEach(([cat, certs]) => {
+                    const catSection = el('div','cert-category');
+                    catSection.innerHTML = `<div class="cert-category-header"><span class="cat-icon">${categoryIcons[cat]||'📜'}</span>${cat}<span class="cert-category-count">${certs.length} 项</span></div>`;
+                    const grid = el('div','certs-grid');
+                    certs.forEach(cert => {
+                        const card = el('div','card cert-card stagger-item');
+                        card.setAttribute('tabindex','0'); card.setAttribute('role','button');
+                        card.style.transitionDelay = (certs.indexOf(cert)*60)+'ms';
+                        card.innerHTML = `
+                            <div class="cert-icon">
+                                <img src="${cert.image}" alt="${cert.name}" loading="lazy" decoding="async" fetchpriority="low" class="${cert.document ? 'cert-document' : ''}" style="${cert.rotate ? 'transform:rotate('+cert.rotate+'deg);' : ''}" onerror="this.style.display='none';this.nextElementSibling.style.display='block';">
+                                <span class="fallback-icon">${cert.icon}</span>
+                            </div>
+                            <div class="cert-name">${cert.name}</div>
+                            <div class="cert-issuer">${cert.issuer}${cert.date ? ' · '+cert.date : ''}</div>
+                            <span class="cert-badge-mini${cert.badge ? ' cert-badge-impact' : ''}">${cert.badge || '已认证'}</span>`;
+                        card.addEventListener('click', ()=> openModal(cert.image, cert.name, cert.rotate));
+                        card.addEventListener('keydown', e=> { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openModal(cert.image, cert.name, cert.rotate); } });
+                        grid.appendChild(card);
+                    });
+                    catSection.appendChild(grid);
+                    wrapper.appendChild(catSection);
+                });
+                sec.appendChild(wrapper);
+                return sec;
+            }
+
+            let imageModalTrigger = null;
+            let gameModalTrigger = null;
+
+            function restoreFocus(element) {
+                if(element && element.isConnected) requestAnimationFrame(()=>element.focus({preventScroll:true}));
+            }
+
+            function openModal(src, caption, rotate) {
+                imageModalTrigger = document.activeElement;
+                modalImg.alt = caption;
+                modalImg.src = '';
+                modalImg.style.transform = '';
+                modalImg.style.width = '';
+                modalImg.style.height = '';
+                modalCaption.textContent = caption;
+                modal.removeAttribute('inert');
+                modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+                document.body.style.overflow = 'hidden';
+
+                const tmp = new Image();
+                tmp.onload = function() {
+                    let w = tmp.naturalWidth, h = tmp.naturalHeight;
+                    if (rotate) { const t = w; w = h; h = t; }
+                    const maxW = window.innerWidth * 0.9 - 32;
+                    const maxH = window.innerHeight * 0.8 - 100;
+                    const scale = Math.min(maxW / w, maxH / h, 1);
+                    modalImg.style.width = (w * scale) + 'px';
+                    modalImg.style.height = (h * scale) + 'px';
+                    modalImg.style.transform = rotate ? 'rotate('+rotate+'deg)' : '';
+                    modalImg.src = src;
+                };
+                tmp.onerror = function() { modalImg.src = src; };
+                tmp.src = src;
+
+                modalClose.focus();
+            }
+            function closeModal() {
+                if(!modal.classList.contains('active')) return;
+                modal.classList.remove('active'); modal.setAttribute('aria-hidden','true');
+                modal.setAttribute('inert','');
+                document.body.style.overflow = '';
+                modalImg.src = '';
+                modalImg.style.transform = '';
+                modalImg.style.width = '';
+                modalImg.style.height = '';
+                restoreFocus(imageModalTrigger);
+                imageModalTrigger = null;
+            }
+            modalClose.addEventListener('click', closeModal);
+            modal.addEventListener('click', e=> { if(e.target===modal) closeModal(); });
+
+            let gameUnloadTimer = null;
+            function openGameModal(src, title) {
+                if(gameUnloadTimer) { clearTimeout(gameUnloadTimer); gameUnloadTimer = null; }
+                gameModalTrigger = document.activeElement;
+                document.querySelectorAll('video, audio').forEach(media=>media.pause());
+                gameModalTitle.textContent = title;
+                gameModalFrame.title = title + '互动体验窗口';
+                gameModalFrame.src = src;
+                gameModal.removeAttribute('inert');
+                gameModal.classList.add('active');
+                gameModal.setAttribute('aria-hidden','false');
+                document.body.classList.add('game-active');
+                document.body.style.overflow = 'hidden';
+                gameModalClose.focus();
+            }
+            function closeGameModal() {
+                if(!gameModal.classList.contains('active')) return;
+                gameModal.classList.remove('active');
+                gameModal.setAttribute('aria-hidden','true');
+                gameModal.setAttribute('inert','');
+                document.body.classList.remove('game-active');
+                document.body.style.overflow = '';
+                syncHeroVideoPlayback();
+                restoreFocus(gameModalTrigger);
+                gameModalTrigger = null;
+                gameUnloadTimer = setTimeout(()=>{
+                    gameModalFrame.src = 'about:blank';
+                    gameUnloadTimer = null;
+                }, reduceMotion ? 0 : 220);
+            }
+            gameModalClose.addEventListener('click', closeGameModal);
+            gameModal.addEventListener('click', e=> { if(e.target===gameModal) closeGameModal(); });
+
+            function trapDialogFocus(event, dialog) {
+                if(event.key !== 'Tab') return;
+                const focusable = [...dialog.querySelectorAll('button,[href],iframe,[tabindex]:not([tabindex="-1"])')]
+                    .filter(node=>!node.hasAttribute('disabled'));
+                if(!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if(event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+                else if(!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+            }
+            document.addEventListener('keydown', event=>{
+                if(event.key === 'Escape') {
+                    if(gameModal.classList.contains('active')) closeGameModal();
+                    else if(modal.classList.contains('active')) closeModal();
+                    return;
+                }
+                if(gameModal.classList.contains('active')) trapDialogFocus(event,gameModal);
+                else if(modal.classList.contains('active')) trapDialogFocus(event,modal);
+            });
+
+            function renderSkills() {
+                const sec = el('section','section'); sec.id='skills';
+                sec.innerHTML = '<div class="section-kicker">CAPABILITIES</div><h2 class="section-title">能力图谱</h2><p class="section-intro">以当前作品与实践为依据的自我评估，持续通过新项目校准。</p><div class="skills-grid"></div>';
+                const grid = sec.querySelector('.skills-grid');
+                resume.skills.categories.forEach(cat => {
+                    const card = el('div','card skill-card');
+                    card.innerHTML = `<h4>${cat.name}</h4>`+ cat.items.map(s=>`<div class="skill-row"><span class="skill-name">${s.name}</span><span class="skill-level">${s.note || (s.level>=80?'熟练使用':s.level>=70?'有实践经验':'持续提升')}</span></div>`).join('');
+                    grid.appendChild(card);
+                });
+                const badgeCard = el('div','card skill-card');
+                badgeCard.innerHTML = '<h4>🏷️ 资质速览</h4><div class="skill-badge-list">'+resume.skills.badges.map(b=>`<span class="skill-badge">${b}</span>`).join('')+'</div>';
+                grid.appendChild(badgeCard);
+                return sec;
+            }
+
+            function renderEducation() {
+                const sec = el('section','section'); sec.id='education';
+                sec.innerHTML = '<div class="section-kicker">ABOUT</div><h2 class="section-title">关于我</h2><div class="edu-cert-grid"></div>';
+                const grid = sec.querySelector('.edu-cert-grid');
+                const eduList = resume.education.slice(0,3).map(e=>`<li><strong>${e.school}</strong>${e.major?' · '+e.major:''}${e.degree?' · '+e.degree:''}${e.period?`<br><span style="font-size:0.78rem;color:var(--text-muted);">${e.period}</span>`:''}</li>`).join('');
+                const langList = resume.languages.map(l=>`<li>${l}</li>`).join('');
+                grid.innerHTML = `<div class="card info-card"><h4>🎓 教育背景</h4><ul>${eduList}</ul></div>
+                    <div class="card info-card"><h4>🧭 关注方向</h4><ul><li>材料化学与实验实践</li><li>AI 工具与效率提升</li><li>Web 互动开发与视觉表达</li></ul></div>
+                    <div class="card info-card"><h4>🌐 语言与运动</h4><ul>${langList}</ul></div>`;
+                return sec;
+            }
+
+            function renderAll() {
+                const sections = [renderHero(), renderHighlights(), renderGames(), renderVideoEditing(), renderTalent(), renderMusicProduction(), renderProjects(), renderExperience(), renderValues(), renderSkills(), renderCertificates(), renderEducation()];
+                sections.forEach((s, i) => {
+                    if(i > 0) s.classList.add('reveal');
+                    main.append(s);
+                });
+            }
+            renderAll();
+
+            // 统一将所有板块标题升级为 StrokeText 风格。data-text 由 textContent
+            // 写入，避免标题内容被当作 HTML 解析，同时保留原有 h2 语义。
+            document.querySelectorAll('.section-title').forEach(title => {
+                title.classList.add('stroke-title');
+                title.dataset.text = title.textContent.trim();
+            });
+
+            // GSAP editorial motion: opening reveal, scroll-led staging, and restrained image parallax.
+            let motionRetryCount = 0;
+            (function initEditorialMotion() {
+                if (reduceMotion) return;
+                if (!window.gsap || !window.ScrollTrigger) {
+                    if (motionRetryCount++ < 25) window.setTimeout(initEditorialMotion, 80);
+                    return;
+                }
+                gsap.registerPlugin(ScrollTrigger);
+                const motionEase = 'power3.out';
+                const hero = document.querySelector('.hero');
+                if (hero) {
+                    const opening = gsap.timeline({ defaults:{ ease:motionEase, overwrite:'auto' } });
+                    opening.fromTo(hero,{ clipPath:'inset(0 0 100% 0)' },{ clipPath:'inset(0 0 0% 0)', duration:.66 })
+                        .fromTo(hero.querySelector('.hero-visual'),{ y:44, scale:.9, opacity:0 },{ y:0, scale:1, opacity:1, duration:.52 },'-.34')
+                        .fromTo(hero.querySelector('.hero-kicker'),{ y:28, opacity:0 },{ y:0, opacity:1, duration:.34 },'-.3')
+                        .fromTo(hero.querySelector('h1'),{ y:62, scaleY:.7, scaleX:1.04, opacity:0 },{ y:0, scaleY:1, scaleX:1, opacity:1, duration:.6 },'-.24')
+                        .fromTo(hero.querySelectorAll('.hero-subtitle,.hero-intro,.hero-badges,.hero-actions'),{ y:18, opacity:0 },{ y:0, opacity:1, duration:.38, stagger:.03 },'-.34');
+                }
+                document.querySelectorAll('.section').forEach(section => {
+                    if (section === hero) return;
+                    const title = section.querySelectorAll('.section-kicker, .section-title');
+                    const intro = section.querySelector('.section-intro');
+                    const cards = section.querySelectorAll('.card, .stagger-item');
+                    const images = section.querySelectorAll('.video-media img, .talent-media img, .cert-icon img, .project-card img, .music-visual img');
+                    gsap.set(title,{ y:90, scale:1.12, opacity:0 });
+                    if (intro) gsap.set(intro,{ y:30, opacity:0 });
+                    gsap.set(cards,{ x:index => (index % 2 ? 34 : -34), y:34, opacity:0 });
+                    const tl = gsap.timeline({ paused:true, defaults:{ ease:motionEase } });
+                    tl.to(title,{ y:0, scale:1, opacity:1, duration:.5 });
+                    if (intro) tl.to(intro,{ y:0, opacity:1, duration:.3 },'+=.01');
+                    tl.to(cards,{ x:0, y:0, opacity:1, duration:.36, stagger:.03 },'+=.03');
+                    ScrollTrigger.create({ trigger:section, start:'top 78%', once:true, onEnter:()=>tl.play(0) });
+                    images.forEach(image => {
+                        gsap.fromTo(image,{ clipPath:'inset(0 0 100% 0)', y:14 },{ clipPath:'inset(0 0 0% 0)', y:0, duration:.48, ease:motionEase, scrollTrigger:{ trigger:image, start:'top 88%', once:true } });
+                    });
+                    // 只给每个模块的首张图片做 parallax，避免证书网格创建大量滚动实例。
+                    if (images[0]) gsap.to(images[0],{ yPercent:-6, ease:'none', scrollTrigger:{ trigger:images[0], start:'top bottom', end:'bottom top', scrub:1.2 } });
+                });
+            }());
+
+            // 有声作品互斥播放，避免吉他视频、剪辑视频和音乐 Demo 同时发声。
+            const audibleMedia = [...document.querySelectorAll('.audible-media, .video-player')];
+            audibleMedia.forEach(media=>{
+                media.addEventListener('play', ()=>{
+                    audibleMedia.forEach(other=>{ if(other !== media && !other.paused) other.pause(); });
+                });
+            });
+            document.addEventListener('visibilitychange', ()=>{
+                if(document.hidden) audibleMedia.forEach(media=>media.pause());
+            });
+
+            // 背景视频只在首屏可见且页面活跃时解码，减少离屏与游戏运行时的资源占用。
+            const heroVideo = document.querySelector('.hero-video');
+            const heroSection = heroVideo?.closest('.hero');
+            let heroVideoInView = true;
+            let heroPlayTimer = null;
+
+            function syncHeroVideoPlayback() {
+                if(!heroVideo) return;
+                const shouldPlay = !reduceMotion && heroVideoInView && !document.hidden && !document.body.classList.contains('game-active');
+                if(!shouldPlay) {
+                    if(heroPlayTimer) { clearTimeout(heroPlayTimer); heroPlayTimer = null; }
+                    heroVideo.pause();
+                    return;
+                }
+                if(heroVideo.paused && !heroPlayTimer) {
+                    heroPlayTimer = setTimeout(()=>{
+                        heroPlayTimer = null;
+                        const playRequest = heroVideo.play();
+                        if(playRequest && typeof playRequest.catch === 'function') playRequest.catch(()=>{});
+                    }, 180);
+                }
+            }
+
+            if(heroVideo && heroSection) {
+                heroVideo.muted = true;
+                heroVideo.defaultMuted = true;
+                const bounds = heroSection.getBoundingClientRect();
+                heroVideoInView = bounds.bottom > 0 && bounds.top < window.innerHeight;
+
+                if(supportsObserver) {
+                    const heroVideoObserver = new IntersectionObserver(entries=>{
+                        heroVideoInView = entries[0].isIntersecting;
+                        syncHeroVideoPlayback();
+                    }, {threshold:0.01});
+                    heroVideoObserver.observe(heroSection);
+                }
+
+                document.addEventListener('visibilitychange',syncHeroVideoPlayback);
+                syncHeroVideoPlayback();
+            }
+
+            const onMotionPreferenceChange = event=>{
+                reduceMotion = event.matches;
+                if(heroVideo) {
+                    heroVideo.autoplay = !reduceMotion;
+                    heroVideo.preload = reduceMotion ? 'none' : 'metadata';
+                }
+                syncHeroVideoPlayback();
+            };
+            if(reduceMotionQuery.addEventListener) reduceMotionQuery.addEventListener('change',onMotionPreferenceChange);
+            else reduceMotionQuery.addListener(onMotionPreferenceChange);
+
+            // 统一管理一次性进入动画；低动态偏好和旧浏览器直接显示内容。
+            const entranceTargets = document.querySelectorAll('.reveal,.stagger-item,.section-title');
+            if(supportsObserver && !reduceMotion) {
+                const entranceObserver = new IntersectionObserver((entries)=>{
+                    entries.forEach(entry=>{
+                        if(!entry.isIntersecting) return;
+                        entry.target.classList.add('visible');
+                        entranceObserver.unobserve(entry.target);
+                    });
+                }, {threshold:0.08,rootMargin:'0px 0px -32px 0px'});
+                entranceTargets.forEach(node=>entranceObserver.observe(node));
+            } else {
+                entranceTargets.forEach(node=>node.classList.add('visible'));
+            }
+
+            // 如果浏览器不支持CSS scroll-timeline，才用JS回退
+            const supportsScrollTimeline = window.CSS && CSS.supports('animation-timeline', 'scroll()');
+            let scrollFrame = null;
+            let backTopLast = false;
+            if(!supportsScrollTimeline) {
+                const scrollProgress = document.getElementById('scrollProgress');
+                let progressLast = 0;
+                function updateScrollFrame() {
+                    const scrollY = window.scrollY;
+                    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                    const progress = docHeight > 0 ? Math.min(scrollY / docHeight, 1) : 0;
+                    if(Math.abs(progress - progressLast) > 0.002) {
+                        scrollProgress.style.transform = `scaleX(${progress})`;
+                        progressLast = progress;
+                    }
+                    scrollFrame = null;
+                }
+                window.addEventListener('scroll', ()=>{
+                    if(!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollFrame);
+                }, {passive:true});
+                updateScrollFrame();
+            }
+
+            // 返回顶部：优先用观察器，旧浏览器用被动滚动监听回退。
+            const heroEl = document.getElementById('hero');
+            if(heroEl && supportsObserver) {
+                const backTopObserver = new IntersectionObserver((entries)=>{
+                    const visible = !entries[0].isIntersecting;
+                    if(visible !== backTopLast) {
+                        backToTop.classList.toggle('visible',visible);
+                        backTopLast = visible;
+                    }
+                }, {threshold:0.01});
+                backTopObserver.observe(heroEl);
+            } else {
+                const updateBackTop = ()=>backToTop.classList.toggle('visible',window.scrollY > 520);
+                window.addEventListener('scroll',updateBackTop,{passive:true});
+                updateBackTop();
+            }
+
+            // 使用浏览器合成线程的原生滚动，减少主线程逐帧计算。
+            function getNavHeight() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-height')) || 68; }
+            function smoothScrollTo(targetY) {
+                const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+                const dest = Math.max(0, Math.min(targetY, maxScroll));
+                window.scrollTo({top:dest,behavior:reduceMotion?'auto':'smooth'});
+            }
+
+            backToTop.addEventListener('click', ()=> smoothScrollTo(0));
+            const countTargets = document.querySelectorAll('[data-target]');
+            function animateCount(el) {
+                        const target = el.dataset.target;
+                        const match = target.match(/^(\d+)(.*)$/);
+                        if(match && !reduceMotion) {
+                            const num = parseInt(match[1]);
+                            const suffix = match[2];
+                            const duration = 900;
+                            const start = performance.now();
+                            function tick(now) {
+                                const elapsed = now - start;
+                                const t = Math.min(elapsed / duration, 1);
+                                const eased = 1 - Math.pow(1 - t, 3);
+                                el.textContent = Math.floor(num * eased) + suffix;
+                                if(t < 1) requestAnimationFrame(tick);
+                                else el.textContent = target;
+                            }
+                            requestAnimationFrame(tick);
+                        } else {
+                            el.textContent = target;
+                        }
+            }
+            if(supportsObserver && !reduceMotion) {
+                const countObserver = new IntersectionObserver((entries)=>{
+                    entries.forEach(entry=>{
+                        if(!entry.isIntersecting) return;
+                        animateCount(entry.target);
+                        countObserver.unobserve(entry.target);
+                    });
+                }, {threshold:0.45});
+                countTargets.forEach(node=>countObserver.observe(node));
+            } else {
+                countTargets.forEach(node=>node.textContent=node.dataset.target);
+            }
+
+            // Toast & 复制
+            let toastTimer;
+            function showToast(msg) { clearTimeout(toastTimer); toast.textContent=msg; toast.classList.add('show'); toastTimer=setTimeout(()=>toast.classList.remove('show'),2000); }
+            async function copyEmail() {
+                const email = resume.emailLocal+'@'+resume.emailDomain;
+                if(navigator.clipboard && window.isSecureContext) {
+                    try { await navigator.clipboard.writeText(email); showToast('邮箱已复制'); return; } catch (_) {}
+                }
+                const ta = document.createElement('textarea');
+                ta.value = email; ta.readOnly = true; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                const copied = document.execCommand('copy');
+                ta.remove();
+                showToast(copied ? '邮箱已复制' : '邮箱：'+email);
+            }
+            document.addEventListener('click', e=>{
+                if(e.target.closest('.js-copy-email')) copyEmail();
+            });
+
+            // 锚点滚动
+            document.querySelectorAll('.nav-links a, .hero-actions a[href^="#"], .nav-brand').forEach(a=>{
+                a.addEventListener('click', function(e){
+                    e.preventDefault();
+                    const id = this.getAttribute('href').substring(1);
+                    const target = document.getElementById(id);
+                    if(target) {
+                        const rect = target.getBoundingClientRect();
+                        const targetY = rect.top + (window.scrollY || window.pageYOffset) - getNavHeight() - 10;
+                        smoothScrollTo(targetY);
+                    }
+                });
+            });
+
+            // 当前区块反馈，让长页面导航始终有明确位置感。
+            const navLinkMap = new Map([...document.querySelectorAll('.nav-links a')].map(a=>[a.getAttribute('href').slice(1),a]));
+            function setActiveNav(id) {
+                navLinkMap.forEach(link=>link.removeAttribute('aria-current'));
+                navLinkMap.get(id)?.setAttribute('aria-current','true');
+            }
+            if(supportsObserver) {
+                const sectionObserver = new IntersectionObserver(entries=>{
+                    entries.forEach(entry=>{ if(entry.isIntersecting) setActiveNav(entry.target.id); });
+                }, {rootMargin:'-25% 0px -62% 0px',threshold:0});
+                navLinkMap.forEach((_,id)=>{ const section=document.getElementById(id); if(section) sectionObserver.observe(section); });
+            } else {
+                setActiveNav('hero');
+            }
+
+            console.log('✅ 移动优先简历已就绪 | GitHub: LJQZS08');
+        })();
+    </script>
+</body>
+</html>
